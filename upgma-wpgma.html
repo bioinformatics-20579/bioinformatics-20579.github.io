@@ -113,7 +113,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){ret
 const nm=c=>c.length>1?'('+c.map(i=>'S'+(i+1)).join(',')+')':'S'+(c[0]+1),MN=m=>m==='u'?'UPGMA':'WPGMA';
 const T={
 he:{dir:'rtl',other:'English',h1:'UPGMA ו־WPGMA: בונים עץ ממרחקים',
- md:'תרגול',dm:'הדגמה',src:'ההדגמה משתמשת בדוגמה ידועה: מרחקים בין רצפי <bdi>5S rRNA</bdi> של חמישה חיידקים. זו לא המטריצה של התרגיל שלכם.',
+ md:'תרגול',dm:'הדגמה',src:'במטריצה הזו שתי השיטות נותנות עצים שונים. עברו בין <bdi>UPGMA</bdi> ל־<bdi>WPGMA</bdi> והשוו. זו לא המטריצה של התרגיל שלכם.',
  fm:(k,d,x,y)=>`שלב ${k}: המספר הקטן ביותר במטריצה הוא ${b(d)}, ולכן מחברים את ${b(x)} ואת ${b(y)}.`,fl:(k,x,y)=>`שלב ${k}: נשארו שתי קבוצות, ${b(x)} ו־${b(y)}, ומחברים אותן.`,fh:'גובה הצומת החדש הוא חצי מהמרחק. הוא מתווסף לעץ.',ft:(z,c,x,y,u)=>`המרחק מ־${b(z)} אל ${b(c)}: ממוצע ${u?'משוקלל':'פשוט'} של המרחק מ־${b(x)} אל ${b(c)} (כחול) ומ־${b(y)} אל ${b(c)} (כתום).`,
  fc:'שאר המרחקים אינם קשורים לקבוצה החדשה. הם עוברים למטריצה החדשה בלי שינוי (אפור).',fe:h=>`העץ מוכן. זה השעון המולקולרי: המרחק מהשורש אל כל אחד מהעלים הוא ${b(h)}.`,pv:'הקודם',nx2:'הבא',pl:'הפעלה אוטומטית',ps:'עצירה',tr:'לתרגול',of:(x,n)=>`${x} מתוך ${n}`,rowh:'לחצו על שורה כדי לראות את התאים שלה במטריצה.',ld:(x,c)=>`מ־${b(x)} אל ${b(c)}`,
  ml:'השיטה:',mt:k=>`מטריצת המרחקים, שלב ${k}`,mo:'המטריצה המקורית',tt:'העץ והשעון המולקולרי',ax:'מרחק מהעלים (זמן)',cl:'המרחק לצומת החדש',chk:'בדיקה',dk:'לא יודע/ת',hl:'גובה הצומת',cell:(x,y,d)=>`${x}, ${y}: ${d}`,
@@ -139,7 +139,7 @@ he:{dir:'rtl',other:'English',h1:'UPGMA ו־WPGMA: בונים עץ ממרחקי�
  n0:'תרגיל חדש',sure:'ההתקדמות תימחק. לחצו שוב לאישור.',
  rs:'הכללים',rb:`<ul><li><b>את מי מחברים:</b> את הזוג עם המרחק הקטן ביותר במטריצה.</li><li><b>גובה הצומת:</b> חצי מהמרחק ביניהם. זו הנחת השעון המולקולרי: כל העלים נמצאים באותו מרחק מהשורש.</li><li><b>UPGMA:</b> המרחק החדש הוא ממוצע משוקלל לפי מספר הרצפים בכל קבוצה. לדוגמה, קבוצה של 2 רצפים במרחק 9 ורצף אחד במרחק 12: ${b('(2×9 + 1×12) / 3 = 10')}.</li><li><b>WPGMA:</b> ממוצע פשוט, בלי קשר לגודל הקבוצה. באותה דוגמה: ${b('(9 + 12) / 2 = 10.5')}.</li><li><b>השמות מבלבלים:</b> ב־${b('UPGMA')} (unweighted) לכל <b>רצף</b> יש משקל שווה בתוצאה, ודווקא לכן צריך לשקלל בחישוב. ב־${b('WPGMA')} (weighted) לרצפים שבקבוצה קטנה יש משקל גדול יותר.</li></ul>`},
 en:{dir:'ltr',other:'עברית',h1:'UPGMA and WPGMA: building a tree from distances',
- md:'Practice',dm:'Demo',src:'The demo uses a well-known example: distances between the <bdi>5S rRNA</bdi> sequences of five bacteria. It is not the matrix of your exercise.',
+ md:'Practice',dm:'Demo',src:'With this matrix the two methods give different trees. Switch between UPGMA and WPGMA to compare them. It is not the matrix of your exercise.',
  fm:(k,d,x,y)=>`Step ${k}: the smallest number in the matrix is ${d}, so join ${b(x)} and ${b(y)}.`,fl:(k,x,y)=>`Step ${k}: two clusters are left, ${b(x)} and ${b(y)}. Join them.`,fh:'The height of the new node is half the distance. It is added to the tree.',ft:(z,c,x,y,u)=>`Distance from ${b(z)} to ${b(c)}: ${u?'a weighted':'a simple'} average of the distance from ${b(x)} to ${b(c)} (blue) and from ${b(y)} to ${b(c)} (orange).`,
  fc:'The other distances have nothing to do with the new cluster. They move to the new matrix unchanged (gray).',fe:h=>`The tree is ready. This is the molecular clock: the distance from the root to every tip is ${h}.`,pv:'Back',nx2:'Next',pl:'Play',ps:'Pause',tr:'Go to practice',of:(x,n)=>`${x} of ${n}`,rowh:'Click a row to see its cells in the matrix.',ld:(x,c)=>`from ${b(x)} to ${b(c)}`,
  ml:'Method:',mt:k=>`Distance matrix, step ${k}`,mo:'The original matrix',tt:'The tree and the molecular clock',ax:'distance from the tips (time)',cl:'distance to the new node',chk:'Check',dk:"I don't know",hl:'Node height',cell:(x,y,d)=>`${x}, ${y}: ${d}`,
@@ -233,7 +233,7 @@ function check(dk){const s=cur();if(S.ph==='min')return pickMin();vals=[...$('in
  if(S.tries++){say('dr','tell');afterD();return render(true)}
  const c=nm(s.C[e.k]);if(mx)S.m==='u'?say('dw','bad',[c,A(),s.na,Bn(),s.nb]):say('du','bad',[c]);else say('da','bad',[c,A(),f(e.x),Bn(),f(e.y),S.m,s.na,s.nb]);render()}
 // demo: one calculation per frame, on a published example
-const DM=[[0,17,21,31,23],[17,0,30,34,21],[21,30,0,28,39],[31,34,28,0,43],[23,21,39,43,0]];let dm=null,dmm='u',timer=0;
+const DM=[[0,6,14,15,24],[6,0,14,15,24],[14,14,0,27,24],[15,15,27,0,20],[24,24,24,20,0]];let dm=null,dmm='u',timer=0;
 function frames(st){const o=[];st.forEach((s,k)=>{o.push({k,t:'min'},{k,t:'h'});s.nd.forEach((e,i)=>o.push({k,t:'t',i}));if(s.C.length>3)o.push({k,t:'c'})});o.push({k:3,t:'e'});return o}
 function cells(s,fn){const n=s.C.length,nw=c=>nm(c).replace(/,/g,',<wbr>');let h='<tr><td></td>'+s.C.slice(0,-1).map(c=>`<th scope="col">${nw(c)}</th>`).join('')+'</tr>';for(let r=1;r<n;r++){h+=`<tr><th scope="row">${nw(s.C[r])}</th>`;for(let c=0;c<n-1;c++){if(c>=r){h+='<td></td>';continue}const [k,x]=fn(r,c,f(s.M[r][c]));h+=`<td class="v ${k}">${x}</td>`}h+='</tr>'}return h}
 function demo(){const t=L(),st=run(DM,dmm),fr=frames(st);dm=Math.max(0,Math.min(dm,fr.length-1));const F=fr[dm],s=st[F.k],e=F.t==='t'?s.nd[F.i]:null,nx=st[F.k+1],sm=S.m;S.m=dmm;

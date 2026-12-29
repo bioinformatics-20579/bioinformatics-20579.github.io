@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תרגול פרסימוניה מקסימלית: 4 רצפים, 3 עצים</title>
+<meta name="claude:search" content="An interactive exercise in Hebrew and English on maximum parsimony with four sequences. Students mark the informative sites in a random alignment, click the branches where changes are needed on each of the three unrooted trees, and choose the most parsimonious tree. Hints, answer checking and a final list of points to remember.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap">
+<style>
+:root{--ink:#17181c;--soft:#55575f;--field:#f3f3f1;--line:#d0d0cb;--red:#c1272d;--blue:#1f5f9e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+.in{max-width:900px;margin:0 auto;padding:0 18px}
+h1,h2{font-family:"Frank Ruhl Libre","Times New Roman",serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(27px,5vw,38px);margin:0}h2{font-size:25px;margin:0 0 10px}p{margin:0 0 10px}
+bdi{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{background:#ecece8}button.go{background:var(--ink);color:#fff}button.go:hover{background:#3a3b42}
+button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-decoration:underline;text-underline-offset:3px;text-align:start}
+:focus-visible{outline:3px solid #2f86d6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:start;justify-content:space-between;gap:16px;padding-top:24px}.top button{flex:none}.goal{margin:8px 0 16px;color:var(--soft)}
+</style>
+<div class="in"><div class="top"><h1 id="h1"></h1><button id="lang" class="link"></button></div><p class="goal" id="goal"></p></div>
+<style>
+.fig{background:var(--field);padding:16px 0}
+#al{direction:ltr;display:grid;grid-template-columns:34px repeat(10,minmax(0,46px));justify-content:center;gap:0 2px}
+.nm{padding-top:4px;display:grid;grid-template-rows:26px repeat(4,34px);align-items:center;font-weight:700}
+.col{display:grid;grid-template-rows:26px repeat(4,34px);place-items:center;padding:2px 0 6px;min-height:0;border:2px solid transparent;border-radius:8px;background:none;font-weight:400}
+.col:disabled{color:inherit;cursor:default}.col:disabled:hover{background:none}
+.col[aria-pressed=true]{border-color:var(--ink);background:#fff}.col[aria-pressed=true] .no{font-weight:700}
+.col.cur{border-color:var(--ink);background:#fff}.no{font-size:14px}.col.inf .no,.col.cur .no{font-weight:700}
+.t{width:27px;height:27px;border-radius:4px;border:1px solid var(--s);background:var(--f);display:grid;place-items:center;font-weight:700;font-size:16px;line-height:1}
+.dim .t{background:none;border-color:transparent;font-weight:400;color:#6c6d74}
+</style>
+<section class="fig"><div class="in"><div id="al" role="group"></div></div></section>
+<style>
+.ask{padding-block:18px 8px}
+#fb{min-height:28px;margin:0 0 10px;padding-inline-start:12px;border-inline-start:4px solid var(--line)}
+#fb.good{border-color:#2c7a3f}#fb.bad{border-color:var(--red)}#fb.tell{border-color:var(--blue)}
+#q{font-size:21px;font-weight:700;line-height:1.35;margin:0 0 14px}
+#trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 10px}.card.on{border:2.5px solid var(--ink)}
+.card.best{border:2.5px solid #2c7a3f}
+.card h3{margin:0;font:700 17px/1.4 Assistant,Arial,sans-serif;display:flex;justify-content:space-between;gap:8px}.card h3 bdi{font-weight:400;color:var(--soft);font-size:15px}
+.card svg{display:block;width:100%;height:auto;direction:ltr;font-family:Assistant,Arial,sans-serif}
+.sc{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:3px 0;font-size:16px}.sc b{font-size:17px}.sc.tot{border-top:2px solid var(--ink);font-weight:700}
+.si{font:700 18px Assistant,Arial,sans-serif;width:64px;height:44px;text-align:center;border:1.5px solid var(--ink);border-radius:8px;margin-top:4px}.sc.tot{align-items:center}.br{cursor:pointer;outline:none}.br:hover .ln{stroke-width:7}.br:focus-visible .hit{stroke:#2f86d6;stroke-opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.wh{display:block;font-size:15px;color:var(--soft)}#end li{margin-bottom:10px}#end ul{margin:0 0 18px;padding-inline-start:22px}
+@media(max-width:700px){#trees{grid-template-columns:minmax(0,1fr);gap:10px}#trees.one .card:not(.on) svg{display:none}.card svg{max-width:340px;margin:auto}#al{grid-template-columns:26px repeat(10,minmax(0,1fr));gap:0 1px}.t{width:25px;height:27px}}
+</style>
+<main class="in ask">
+<p id="fb" aria-live="polite"></p><p id="q" tabindex="-1"></p>
+<div id="trees" hidden></div>
+<div id="act" class="row"><button class="go" id="chk"></button><button id="dk"></button></div>
+<div id="next" hidden><button class="go" id="nx"></button></div>
+<div id="pick" class="row" hidden></div>
+<div id="end" hidden></div>
+</main>
+<style>
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;padding-bottom:28px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;padding:9px 0;min-height:44px}#rb ul{margin:0 0 10px;padding-inline-start:22px}
+.ref{font-size:14px;color:var(--soft);margin-top:12px}
+</style>
+<div class="in"><div class="foot"><details><summary id="rs"></summary><div id="rb"></div></details><div class="row"><button class="link nw" data-h="0"></button><button class="link nw" data-h="1"></button></div><p class="ref" dir="ltr">Fitch 1977, <i>The American Naturalist</i> 111:223–257. Felsenstein 1978, <i>Systematic Zoology</i> 27:401–410.</p></div></div>
+<script>
+{
+/*core*/
+const B='ACGT',R=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const TREES=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+const counts=c=>[...B].map(b=>[...c].filter(x=>x===b).length).filter(Boolean).sort((a,b)=>b-a);
+const kindOf=c=>({'4':'const','3,1':'single','2,2':'inf','2,1,1':'three','1,1,1,1':'four'})[counts(c).join()];
+const chg=(c,t,u,v)=>[...TREES[t][0].filter(i=>c[i]!==u),...TREES[t][1].filter(i=>c[i]!==v),...(u!==v?[4]:[])].sort();
+function best(c,t){let m=9,o=[];for(const u of B)for(const v of B){const s=chg(c,t,u,v);if(s.length<m){m=s.length;o=[]}if(s.length===m&&!o.some(x=>x.s.join()===s.join()))o.push({s,u,v})}return {n:m,o}}
+function clash(c,t,sel){const g=[0,1].map(k=>[...TREES[t][k].filter(i=>!sel.includes(i))]);const parts=sel.includes(4)?g:[[...g[0],...g[1]]];
+ for(const p of parts)for(const i of p)for(const j of p)if(i<j&&c[i]!==c[j])return [i,j];return null}
+const supports=c=>TREES.findIndex(t=>c[t[0][0]]===c[t[0][1]]&&c[t[1][0]]===c[t[1][1]]);
+function site(k,t){const [a,b,d]=shuffle([...B]);let c=[a,a,a,a];if(k==='single')c[R(4)]=b;if(k==='three'){const s=shuffle([0,1,2,3]);c[s[0]]=b;c[s[1]]=d}if(k==='inf')TREES[t][1].forEach(i=>c[i]=b);if(k==='inf'&&R(2))c=c.map(x=>x===a?b:a);return c.join('')}
+function makeExercise(hard){const w=shuffle([0,1,2]),inf=Math.random()<.8?[w[0],w[0],w[1]]:[w[0],w[0],w[0]];
+ for(;;){const cols=inf.map(t=>site('inf',t));if(hard)cols.push(site('three'));const s=2+R(2);for(let i=0;i<s;i++)cols.push(site('single'));while(cols.length<10)cols.push(site('const'));
+  if(new Set(cols.slice(0,3)).size===3)return {cols:shuffle(cols),hard:!!hard}}}
+/*end*/
+const KEY='mp-exercise-1',$=i=>document.getElementById(i),COL={A:['#dcf0de','#2c7a3f'],C:['#dceafa','#1f5f9e'],G:['#ffe7bd','#a35c00'],T:['#fbdedd','#b3262b']};
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},put(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const T={
+he:{dir:'rtl',other:'English',h1:'פרסימוניה מקסימלית: איזה עץ הוא החסכוני ביותר?',
+ goal:'לארבעה רצפים יש שלושה עצים לא מושרשים אפשריים. מוצאים את העמדות האינפורמטיביות, סופרים כמה שינויים כל אחת מהן דורשת בכל עץ, ובוחרים את העץ שדורש הכי מעט שינויים.',
+ al:'עימוד הרצפים',pos:'עמדה',tree:'עץ',tot:'סך הכול',int:'הענף הפנימי',chk:'בדיקה',dk:'לא יודע/ת',
+ qi:'אילו עמדות הן אינפורמטיביות? לחצו עליהן בעימוד הרצפים.',qb:(p,t)=>`עמדה ${p}, עץ ${t}: באילו ענפים חלו שינויים? לחצו על הענפים, וסמנו את המספר הקטן ביותר האפשרי.`,
+ qs:l=>`העמדות האינפורמטיביות הן ${l}.`,qn:p=>`סיימתם את עמדה ${p}.`,qm:'חברו את מספרי השינויים של שלוש העמדות, וכתבו את הסכום מתחת לכל עץ.',qp:'איזה עץ הוא החסכוני ביותר?',qe:(t,n)=>`עץ ${t} הוא החסכוני ביותר: ${n} שינויים בעמדות האינפורמטיביות.`,
+ nx:p=>`לעמדה ${p}`,ns:'לספירת השינויים',np:'לחישוב הסכומים',ok:'נכון.',
+ i0:'בחרו לפחות עמדה אחת.',i1:'עוד לא. בעמדה אינפורמטיבית יש לפחות שני בסיסים שונים, וכל אחד מהם מופיע בשני רצפים לפחות.',
+ ix:(p,b)=>`עמדה ${p} אינה אינפורמטיבית: הבסיסים בה הם <bdi>${b}</bdi>, ואין בה שני בסיסים שכל אחד מהם מופיע פעמיים.`,im:'כל מה שסימנתם נכון, אבל חסרה עמדה. חפשו עמדה שבה שני בסיסים מופיעים פעמיים כל אחד.',ir:'התשובה מסומנת בעימוד. בכל אחת מהעמדות האלה יש שני בסיסים, וכל אחד מהם מופיע בשני רצפים.',
+ why:'עמדה קבועה אינה דורשת שינויים, ובעמדה שבה רק רצף אחד שונה נדרש שינוי אחד בכל אחד מהעצים. לכן הן אינן עוזרות לבחור בין העצים.',why3:' גם עמדה עם שלושה בסיסים (שניים זהים ושניים שונים) דורשת אותו מספר בכל עץ: שני שינויים.',
+ b0:'סמנו לפחות ענף אחד.',bc:(a,x,b,y)=>`עוד לא. בין <bdi>${a}</bdi> (<bdi>${x}</bdi>) לבין <bdi>${b}</bdi> (<bdi>${y}</bdi>) אין אף שינוי מסומן, אבל הבסיסים שלהם שונים.`,bm:'השינויים האלה אפשריים, אבל אפשר להסתדר עם פחות. חפשו פתרון עם פחות ענפים.',
+ bh:(a,b)=>`רמז: מצד אחד של הענף הפנימי נמצאים הבסיסים <bdi>${a}</bdi>, ומהצד השני <bdi>${b}</bdi>. האם שינוי אחד בענף הפנימי מספיק?`,
+ sol:(n,l)=>n===1?'נדרש שינוי אחד, בענף הפנימי.':`נדרשים ${n===2?'שני':n} שינויים, בענפים ${l}.`,alt:l=>` אפשר גם בענפים ${l}, באותו מספר שינויים.`,and:' ו־',ans:'התשובה: ',
+ nn:(p,t)=>`עמדה ${p} תומכת בעץ ${t}: רק בו מספיק שינוי אחד. בשני העצים האחרים נדרשים שניים.`,
+ s0:'כתבו מספר מתחת לכל אחד משלושת העצים.',s1:t=>`עוד לא. בדקו שוב את הסכום של עץ ${t}: חברו את שלושת המספרים שמעליו.`,s2:(a,b,c)=>`הסכומים הנכונים: עץ 1: ${a}, עץ 2: ${b}, עץ 3: ${c}.`,p1:'עוד לא. חפשו את הסכום הקטן ביותר.',p2:(a,b,c)=>`התשובה לפי הסכומים: עץ 1: ${a}, עץ 2: ${b}, עץ 3: ${c}.`,
+ rem:'לזכור',well:'מה ידעתם מיד',none:'לא היו טעויות.',at:l=>l.map(x=>x[1]?`עמדה ${x[0]}, עץ ${x[1]}`:`עמדה ${x[0]}`).join('; '),
+ e:{inf:w=>`בעמדה אינפורמטיבית יש לפחות שני בסיסים, וכל אחד מהם מופיע בשני רצפים לפחות.${w?`<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`:''}`,few:w=>`בין שני רצפים עם בסיסים שונים חייב להיות לפחות שינוי אחד על המסלול שמחבר אותם.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,many:w=>`מחפשים את המספר הקטן ביותר של שינויים, לא כל פתרון אפשרי.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,sum:()=>'הסכום של כל עץ הוא סך השינויים בכל העמדות האינפורמטיביות.',pick:()=>'העץ החסכוני ביותר הוא העץ עם סכום השינויים הקטן ביותר.'},
+ first:(a,b)=>`${a} מתוך ${b} השאלות על העצים נכונות בניסיון הראשון.`,inf1:'זיהיתם את כל העמדות האינפורמטיביות בניסיון הראשון.',
+ full:(o,n)=>`<b>האורך המלא של העץ:</b> שאר העמדות מוסיפות <bdi>${o}</bdi> שינויים לכל אחד משלושת העצים, ולכן אורך העץ החסכוני ביותר על כל 10 העמדות הוא <bdi>${n}</bdi>. הדירוג של העצים אינו משתנה.`,
+ hom:n=>n?'<b>הומופלזיה:</b> לא כל העמדות האינפורמטיביות תומכות באותו עץ. בעמדה שאינה תואמת את העץ שנבחר, אותו בסיס הופיע יותר מפעם אחת באופן בלתי תלוי, או שהיה שינוי חזרה.':'<b>כל העמדות האינפורמטיביות תומכות באותו עץ.</b> בנתונים אמיתיים זה נדיר, ובדרך כלל יש עמדות סותרות (הומופלזיה).',
+ cav:'<b>זהירות:</b> העץ החסכוני ביותר אינו בהכרח העץ הנכון. כשיש שני ענפים ארוכים, פרסימוניה עלולה לקבץ אותם יחד בטעות <bdi>(long-branch attraction)</bdi>. ועם 3 עמדות אינפורמטיביות בלבד, התמיכה בעץ חלשה.',
+ n0:'תרגיל חדש',n1:'תרגיל קשה יותר: עם עמדה של שלושה בסיסים',sure:'ההתקדמות תימחק. לחצו שוב לאישור.',
+ rs:'הכללים',rb:'<ul><li><b>עמדה אינפורמטיבית:</b> יש בה לפחות שני בסיסים שונים, וכל אחד מהם מופיע בשני רצפים לפחות. לדוגמה: <bdi>A,A,G,G</bdi>.</li><li><b>שינוי על ענף:</b> אם מסירים את הענפים המסומנים, בכל חלק של העץ חייב להישאר בסיס אחד בלבד.</li><li><b>פרסימוניה מקסימלית:</b> בוחרים את העץ שדורש את סכום השינויים הקטן ביותר.</li><li>העצים אינם מושרשים, ולכן אין כיוון לשינוי. ייתכנו כמה פתרונות עם אותו מספר שינויים, וכולם מתקבלים.</li></ul>'},
+en:{dir:'ltr',other:'עברית',h1:'Maximum parsimony: which tree needs the fewest changes?',
+ goal:'Four sequences have three possible unrooted trees. Find the informative sites, count the changes each one needs on every tree, and choose the tree that needs the fewest.',
+ al:'Alignment',pos:'Position',tree:'Tree',tot:'Total',int:'the internal branch',chk:'Check',dk:"I don't know",
+ qi:'Which positions are informative? Click them in the alignment.',qb:(p,t)=>`Position ${p}, tree ${t}: on which branches did changes happen? Click the branches, using as few changes as possible.`,
+ qs:l=>`The informative positions are ${l}.`,qn:p=>`Position ${p} is done.`,qm:'Add up the changes at the three positions, and write the sum under each tree.',qp:'Which tree is the most parsimonious?',qe:(t,n)=>`Tree ${t} is the most parsimonious: ${n} changes at the informative positions.`,
+ nx:p=>`Go to position ${p}`,ns:'Count the changes',np:'Add up the changes',ok:'Correct.',
+ i0:'Choose at least one position.',i1:'Not yet. An informative position has at least two different bases, each found in at least two sequences.',
+ ix:(p,b)=>`Position ${p} is not informative: its bases are <bdi>${b}</bdi>, so there aren't two bases that each appear twice.`,im:'Everything you marked is right, but one is missing. Look for a position where two bases appear twice each.',ir:'The answer is marked in the alignment. Each of these positions has two bases, each found in two sequences.',
+ why:"A constant position needs no changes, and a position where only one sequence differs needs one change on every tree. So they don't help choose between the trees.",why3:' A position with three bases (two the same, two different) also needs the same number on every tree: two changes.',
+ b0:'Mark at least one branch.',bc:(a,x,b,y)=>`Not yet. There is no marked change between ${a} (${x}) and ${b} (${y}), but their bases differ.`,bm:'These changes are possible, but fewer are enough. Look for a solution with fewer branches.',
+ bh:(a,b)=>`Hint: one side of the internal branch has the bases <bdi>${a}</bdi> and the other side has <bdi>${b}</bdi>. Is one change on the internal branch enough?`,
+ sol:(n,l)=>n===1?`One change is needed, on ${l}.`:`${n===2?'Two':n} changes are needed, on branches ${l}.`,alt:l=>` Branches ${l} work too, with the same number of changes.`,and:' and ',ans:'The answer: ',
+ nn:(p,t)=>`Position ${p} supports tree ${t}: only there is one change enough. The other two trees need two.`,
+ s0:'Write a number under each of the three trees.',s1:t=>`Not yet. Check the sum of tree ${t} again: add the three numbers above it.`,s2:(a,b,c)=>`The correct sums are: tree 1: ${a}, tree 2: ${b}, tree 3: ${c}.`,p1:'Not yet. Look for the smallest sum.',p2:(a,b,c)=>`The sums give the answer: tree 1: ${a}, tree 2: ${b}, tree 3: ${c}.`,
+ rem:'To remember',well:'What you got right away',none:'You made no mistakes.',at:l=>l.map(x=>x[1]?`position ${x[0]}, tree ${x[1]}`:`position ${x[0]}`).join('; '),
+ e:{inf:w=>`An informative position has at least two bases, each found in at least two sequences.${w?`<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`:''}`,few:w=>`Two sequences with different bases must have at least one change on the path between them.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,many:w=>`Look for the smallest number of changes, not just any solution.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,sum:()=>'The sum for each tree is its total number of changes over all the informative positions.',pick:()=>'The most parsimonious tree is the one with the smallest sum of changes.'},
+ first:(a,b)=>`${a} of ${b} tree questions right on the first try.`,inf1:'You found all the informative positions on the first try.',
+ full:(o,n)=>`<b>Full tree length:</b> the other positions add <bdi>${o}</bdi> changes to each of the three trees, so the most parsimonious tree has a length of <bdi>${n}</bdi> over all 10 positions. The ranking of the trees doesn't change.`,
+ hom:n=>n?"<b>Homoplasy:</b> not all the informative positions support the same tree. At a position that conflicts with the chosen tree, the same base arose more than once independently, or there was a reversal.":'<b>All the informative positions support the same tree.</b> This is rare in real data, where some positions usually conflict (homoplasy).',
+ cav:'<b>Caution:</b> the most parsimonious tree is not always the true tree. With two long branches, parsimony can wrongly group them together (long-branch attraction). And with only 3 informative positions, support for the tree is weak.',
+ n0:'New exercise',n1:'Harder exercise: with a three-base position',sure:'Your progress will be deleted. Click again to confirm.',
+ rs:'The rules',rb:'<ul><li><b>Informative position:</b> it has at least two different bases, each found in at least two sequences. For example: <bdi>A,A,G,G</bdi>.</li><li><b>Change on a branch:</b> if you remove the marked branches, each remaining part of the tree must have only one base.</li><li><b>Maximum parsimony:</b> choose the tree with the smallest sum of changes.</li><li>The trees are unrooted, so a change has no direction. There can be several solutions with the same number of changes, and all are accepted.</li></ul>'}
+};
+let S,INF,sel=[],sure=-1,sums=['','',''];
+const L=()=>T[S.lang],P=()=>INF[Math.min(S.p,2)],qk=(p,t)=>p+'-'+t;
+const fresh=(lang,h)=>({lang,...makeExercise(h),ph:'inf',p:0,t:0,tries:0,ans:{},errs:[],fb:null,cls:''});
+const setup=()=>{INF=S.cols.map((c,i)=>i).filter(i=>kindOf(S.cols[i])==='inf');sel=[];sums=['','','']};
+const say=(k,cls,a)=>{S.fb=k?{k,a:a||[]}:null;S.cls=cls||''};
+const brs=s=>s.map(i=>i===4?L().int:`<bdi>S${i+1}</bdi>`).join(L().and);
+const solText=(p,t,s)=>{const b=best(S.cols[p],t),o=b.o.find(x=>x.s.join()!==s.join());return L().sol(b.n,brs(s))+(o?L().alt(brs(o.s)):'')};
+const total=t=>INF.reduce((a,p)=>a+best(S.cols[p],t).n,0);
+function fb(){if(!S.fb)return '';const t=L(),{k,a}=S.fb;
+ if(k==='why')return (a[0]?t.ok:t.ir)+' '+t.why+(S.cols.some(c=>kindOf(c)==='three')?t.why3:'');
+ if(k==='sol')return (a[0]?t.ok+' ':t.ans)+solText(a[1],a[2],a[3])+(a[2]===2?' '+t.nn(a[1]+1,supports(S.cols[a[1]])+1):'');
+ return typeof t[k]==='function'?t[k](...a):t[k]}
+const sty=c=>`style="--f:${COL[c][0]};--s:${COL[c][1]}"`;
+function drawAl(){const t=L(),pickCol=S.ph==='inf';$('al').setAttribute('aria-label',t.al);
+ $('al').innerHTML='<div class="nm"><span></span>'+[1,2,3,4].map(i=>`<span>S${i}</span>`).join('')+'</div>'+S.cols.map((c,i)=>{const inf=INF.includes(i),cur=(S.ph==='br'||S.ph==='next')&&i===P();
+  return `<button type="button" class="col ${!pickCol&&!inf?'dim':''} ${!pickCol&&inf?'inf':''} ${cur?'cur':''}" data-c="${i}" ${pickCol?`aria-pressed="${sel.includes(i)}"`:'disabled'} aria-label="${t.pos} ${i+1}: ${[...c].join(', ')}"><span class="no">${i+1}</span>${[...c].map(x=>`<span class="t" ${sty(x)}>${x}</span>`).join('')}</button>`}).join('')}
+const XY=t=>{const [l,r]=TREES[t],p={};p[l[0]]=[52,28];p[l[1]]=[52,132];p[r[0]]=[228,28];p[r[1]]=[228,132];return p};
+function svg(t){const done=['sum','pick','end'].includes(S.ph),p=P(),c=S.cols[p],a=!done&&S.ans[qk(p,t)],on=S.ph==='br'&&t===S.t,x=XY(t),U=[104,80],V=[176,80],g=[];
+ const ends=i=>i===4?[U,V]:[TREES[t][0].includes(i)?U:V,x[i]],mk=on?sel:a||[];
+ for(let i=0;i<5;i++){const [[x1,y1],[x2,y2]]=ends(i),d=`M${x1} ${y1}L${x2} ${y2}`,mx=i===4?140:x1*.45+x2*.55,my=i===4?80:y1*.45+y2*.55,len=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/len*13,ny=(x2-x1)/len*13;
+  g.push(`<g ${on?`class="br" data-b="${i}" role="button" tabindex="0" aria-pressed="${mk.includes(i)}" aria-label="${i===4?L().int:'S'+(i+1)}"`:''}><path class="hit" d="${d}" stroke="#fff" stroke-opacity="0" stroke-width="30" fill="none"/><path class="ln" d="${d}" stroke="#17181c" stroke-width="${on?4:2.5}" fill="none"/>${mk.includes(i)?`<path d="M${mx-nx} ${my-ny}L${mx+nx} ${my+ny}" stroke="#c1272d" stroke-width="7"/>`:''}</g>`)}
+ const tile=(X,Y,b,w)=>`<g pointer-events="none"><rect x="${X-w/2}" y="${Y-w/2}" width="${w}" height="${w}" rx="4" fill="${COL[b][0]}" stroke="${COL[b][1]}"/><text x="${X}" y="${Y}" text-anchor="middle" dominant-baseline="central" font-size="${w*.62}" font-weight="700" fill="#17181c">${b}</text></g>`;
+ if(a){const s=best(c,t).o.find(o=>o.s.join()===a.join());g.push(tile(...U,s.u,20),tile(...V,s.v,20))}
+ for(let i=0;i<4;i++){const [X,Y]=x[i],lf=X<140;if(!done)g.push(tile(X,Y,c[i],26));g.push(`<text x="${done?(lf?X-6:X+6):lf?X-19:X+19}" y="${Y}" text-anchor="${done?(lf?'end':'start'):lf?'end':'start'}" dominant-baseline="central" font-size="17" font-weight="700" fill="#17181c">S${i+1}</text>`)}
+ return `<svg viewBox="0 0 280 160" role="group" aria-label="${L().tree} ${t+1}${done?'':': '+[0,1,2,3].map(i=>`S${i+1} ${c[i]}`).join(', ')}">${g.join('')}</svg>`}
+function drawTrees(){const t=L(),end=S.ph==='end',tt=[0,1,2].map(total),mn=Math.min(...tt);$('trees').className=S.ph==='br'?'one':'';
+ $('trees').innerHTML=[0,1,2].map(i=>{const [l,r]=TREES[i],n=a=>a.map(x=>'S'+(x+1)).join(',');
+  return `<section class="card ${S.ph==='br'&&i===S.t?'on':''} ${end&&tt[i]===mn?'best':''}"><h3>${t.tree} ${i+1}<bdi>(${n(l)})|(${n(r)})</bdi></h3>${svg(i)}${INF.map(p=>`<div class="sc"><span>${t.pos} ${p+1}</span><b>${S.ans[qk(p,i)]?.length??'·'}</b></div>`).join('')}<div class="sc tot"><span>${t.tot}</span>${S.ph==='sum'?`<input class="si" id="s${i}" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" aria-label="${t.tot}, ${t.tree} ${i+1}" value="${sums[i]}">`:`<b>${end||S.ph==='pick'?tt[i]:'?'}</b>`}</div></section>`}).join('')}
+function render(focus){const t=L(),d=document.documentElement,ph=S.ph;d.lang=S.lang;d.dir=t.dir;document.title=t.h1;$('h1').textContent=t.h1;$('goal').textContent=t.goal;$('lang').textContent=t.other;$('lang').lang=S.lang==='he'?'en':'he';
+ $('chk').textContent=t.chk;$('dk').textContent=t.dk;$('rs').textContent=t.rs;$('rb').innerHTML=t.rb;document.querySelectorAll('.nw').forEach(b=>b.textContent=sure===+b.dataset.h?t.sure:t['n'+b.dataset.h]);
+ $('q').innerHTML={inf:()=>t.qi,why:()=>t.qs(INF.map(i=>i+1).join(', ')),br:()=>t.qb(P()+1,S.t+1),next:()=>t.qn(P()+1),sum:()=>t.qm,pick:()=>t.qp,end:()=>{const a=[0,1,2].map(total),m=Math.min(...a);return t.qe(a.indexOf(m)+1,m)}}[ph]();
+ $('trees').hidden=ph==='inf'||ph==='why';$('act').hidden=!['inf','br','sum'].includes(ph);$('next').hidden=ph!=='next'&&ph!=='why';$('pick').hidden=ph!=='pick';$('end').hidden=ph!=='end';
+ $('nx').textContent=ph==='why'?t.ns:S.p<2?t.nx(INF[S.p+1]+1):t.np;$('pick').innerHTML=[1,2,3].map(i=>`<button data-t="${i-1}">${t.tree} ${i}</button>`).join('');
+ const f=fb();$('fb').innerHTML=f;$('fb').className=S.cls;$('fb').style.visibility=f?'visible':'hidden';
+ drawAl();if(!$('trees').hidden)drawTrees();if(ph==='end')$('end').innerHTML=summary();store.put(S);if(focus)$('q').focus({preventScroll:true})}
+function summary(){const t=L(),by={},miss=new Set();S.errs.forEach(e=>{if(e.r!=null)miss.add(qk(e.p,e.r));const w=e.p==null?null:[e.p+1,e.r==null?'':e.r+1];by[e.k]??=[];if(w&&!by[e.k].some(x=>x.join()===w.join()))by[e.k].push(w)});
+ const li=['inf','few','many','sum','pick'].filter(k=>by[k]).map(k=>`<li>${t.e[k](t.at(by[k]))}</li>`).join(''),oth=S.cols.reduce((a,c,i)=>a+(INF.includes(i)?0:best(c,0).n),0),mn=Math.min(...[0,1,2].map(total)),sp=new Set(INF.map(i=>supports(S.cols[i]))).size>1;
+ return `<h2>${t.rem}</h2><ul>${li||`<li>${t.none}</li>`}</ul><h2>${t.well}</h2><ul>${by.inf?'':`<li>${t.inf1}</li>`}<li>${t.first(9-miss.size,9)}</li></ul><p>${t.full(oth,oth+mn)}</p><p>${t.hom(sp)}</p><p>${t.cav}</p>`}
+function checkInf(dk){if(!dk&&!sel.length){say('i0','bad');return render()}
+ const ex=sel.filter(i=>!INF.includes(i)),mi=INF.filter(i=>!sel.includes(i));
+ if(!dk&&!ex.length&&!mi.length){say('why','good',[1]);S.ph='why';S.tries=0;return render(true)}
+ (dk?[]:ex.length?ex:mi).forEach(p=>S.errs.push({k:'inf',p}));if(dk)S.errs.push({k:'inf'});
+ const n=S.tries++;if(n>=2||(dk&&n>=1)){say('why','tell',[0]);S.ph='why';S.tries=0;return render(true)}
+ if(n===0||dk)say('i1','bad');else if(ex.length)say('ix','bad',[ex[0]+1,[...S.cols[ex[0]]].join(',')]);else say('im','bad');render()}
+function solved(ok,s){const p=P(),t=S.t;S.ans[qk(p,t)]=s;say('sol',ok?'good':'tell',[ok,p,t,s]);S.tries=0;sel=[];if(t<2)S.t++;else S.ph='next';render(true)}
+function checkBr(dk){const p=P(),c=S.cols[p],b=best(c,S.t),s=[...sel].sort();if(!dk&&!s.length){say('b0','bad');return render()}
+ if(!dk&&b.o.some(o=>o.s.join()===s.join()))return solved(1,s);
+ const x=clash(c,S.t,s);S.errs.push({k:dk||x?'few':'many',p,r:S.t});if(S.tries++)return solved(0,b.o[0].s);
+ const g=k=>TREES[S.t][k].map(i=>c[i]).join(',');
+ if(dk)say('bh','bad',[g(0),g(1)]);else if(x)say('bc','bad',['S'+(x[0]+1),c[x[0]],'S'+(x[1]+1),c[x[1]]]);else say('bm','bad');render()}
+function checkSum(dk){if(!dk&&sums.some(x=>!/^\d+$/.test(x))){say('s0','bad');return render()}
+ const a=[0,1,2].map(total),w=a.findIndex((x,i)=>sums[i]===''||+sums[i]!==x);if(!dk&&w<0){say('ok','good');S.ph='pick';S.tries=0;return render(true)}
+ S.errs.push({k:'sum'});if(S.tries++){say('s2','tell',a);S.ph='pick';S.tries=0;return render(true)}say('s1','bad',[Math.max(w,0)+1]);render()}
+const go=dk=>S.ph==='inf'?checkInf(dk):S.ph==='sum'?checkSum(dk):checkBr(dk);$('chk').onclick=()=>go();$('dk').onclick=()=>go(1);
+$('trees').oninput=e=>{const i=['s0','s1','s2'].indexOf(e.target.id);if(i>=0)sums[i]=e.target.value.trim()};
+$('al').onclick=e=>{const b=e.target.closest('.col');if(!b||S.ph!=='inf')return;const i=+b.dataset.c;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];b.setAttribute('aria-pressed',sel.includes(i))};
+const tog=e=>{const b=e.target.closest('.br');if(!b)return;const i=+b.dataset.b;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];drawTrees();$('trees').querySelector(`.br[data-b="${i}"]`).focus({preventScroll:true})};
+$('trees').onclick=tog;$('trees').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('si')){go();return}if((e.key==='Enter'||e.key===' ')&&e.target.closest('.br')){e.preventDefault();tog(e)}};
+$('nx').onclick=()=>{say();S.tries=0;sel=[];if(S.ph==='why')S.ph='br';else if(S.p<2){S.p++;S.t=0;S.ph='br'}else S.ph='sum';render(true)};
+$('pick').onclick=e=>{const v=e.target.dataset.t;if(v==null)return;const a=[0,1,2].map(total);if(a[v]===Math.min(...a)){say('ok','good');S.ph='end'}else{S.errs.push({k:'pick'});if(S.tries++){say('p2','tell',a);S.ph='end'}else say('p1','bad')}render(S.ph==='end')};
+document.querySelectorAll('.nw').forEach(b=>b.onclick=()=>{const h=+b.dataset.h;if(sure===h||S.ph==='end'||(S.ph==='inf'&&!S.tries)){S=fresh(S.lang,h);sure=-1;setup();render(true);scrollTo({top:0})}else{sure=h;render()}});
+$('lang').onclick=()=>{S.lang=S.lang==='he'?'en':'he';render()};
+S=store.get();try{if(!S||!T[S.lang]||S.cols.length!==10)throw 0;setup();render()}catch(e){S=fresh('he',0);setup();render()}
+}
+</script>
+</body>
+</html>

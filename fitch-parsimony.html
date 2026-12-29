@@ -24,7 +24,7 @@ button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-deco
 <body>
 <style>
 .top{display:flex;align-items:start;justify-content:space-between;gap:16px;padding-top:24px}
-.goal{margin:8px 0 16px;color:var(--soft)}
+.top button{flex:none}.goal{margin:8px 0 16px;color:var(--soft)}
 </style>
 <div class="in"><div class="top"><h1 id="h1"></h1><button id="lang" class="link"></button></div><p class="goal" id="goal"></p></div>
 <style>
@@ -43,7 +43,7 @@ button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-deco
 .b[aria-pressed=true]{background:var(--s);color:#fff}
 .k[aria-pressed=true]{background:var(--ink);color:#fff}
 #tin{font:inherit;font-size:21px;width:90px;height:48px;padding:0 10px;border:1.5px solid var(--ink);border-radius:8px;text-align:center}
-@media(max-width:420px){.k{padding:6px 10px}}#end li{margin-bottom:8px}#end ul{margin:0 0 18px;padding-inline-start:22px}
+@media(max-width:420px){.k{padding:6px 10px}}.wh{display:block;font-size:15px;color:var(--soft)}#end li{margin-bottom:10px}#end ul{margin:0 0 18px;padding-inline-start:22px}
 </style>
 <main class="in ask">
 <p id="fb" aria-live="polite"></p>
@@ -103,7 +103,7 @@ he:{dir:'rtl',other:'English',h1:'תרגול שיטת Fitch: מהו אורך ה�
  note:{const:'זו עמדה קבועה: כל הבסיסים זהים, ולכן אין איחודים.',single:'רק לרצף אחד יש בסיס שונה <bdi>(singleton)</bdi>. בעמדה כזו יש תמיד איחוד אחד בדיוק, בכל עץ.',three:'יש כאן שלושה בסיסים שונים, ולכן נדרשים לפחות שני שינויים.',conflict:'יש כאן רק שני בסיסים, אבל נדרשים שני שינויים. העמדה אינה תואמת את העץ הזה (הומופלזיה).',fits:'שני בסיסים ושינוי אחד בלבד: העמדה תואמת את העץ הזה.'},
  sum:'סיכום',rem:'לזכור',well:'מה ידעתם מיד',newx:'תרגיל חדש',sure:'להתחיל תרגיל חדש? ההתקדמות תימחק. לחצו שוב לאישור.',
  at:l=>l.map(x=>x[1]?`עמדה ${x[0]}, <bdi>${x[1]}</bdi>`:`עמדה ${x[0]}`).join('; '),
- e:{kind:w=>`<b>זכרו:</b> קודם בודקים אם יש בסיס משותף לשני הילדים. יש: חיתוך. אין: איחוד. (${w})`,u:w=>`<b>זכרו:</b> באיחוד נכנסים כל הבסיסים של שני הילדים. (${w})`,i:w=>`<b>זכרו:</b> בחיתוך נשארים רק הבסיסים המשותפים. (${w})`,len:w=>`<b>זכרו:</b> אורך העמדה הוא מספר האיחודים, לא מספר הבסיסים. (${w})`,total:()=>'<b>זכרו:</b> אורך העץ הוא סכום האורכים של כל העמדות.'},
+ e:{kind:w=>`קודם בודקים אם יש בסיס משותף לשני הילדים. יש: חיתוך. אין: איחוד.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,u:w=>`באיחוד נכנסים כל הבסיסים של שני הילדים.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,i:w=>`בחיתוך נשארים רק הבסיסים המשותפים.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,len:w=>`אורך העמדה הוא מספר האיחודים, לא מספר הבסיסים.<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,total:()=>'אורך העץ הוא סכום האורכים של כל העמדות.'},
  none:'לא היו טעויות.',first:(a,b)=>`${a} מתוך ${b} הצמתים נכונים בניסיון הראשון.`,pos:l=>`עמדות שלמות בלי טעות: ${l}.`,
  sci:'שימו לב: הקבוצות שחישבתם הן של המעבר הראשון (מהעלים אל השורש). הן מספיקות לחישוב האורך, אבל אינן בהכרח כל המצבים האבותיים האפשריים. לשם כך נדרש מעבר שני, מהשורש אל העלים.',
  rs:'הכללים של Fitch',rb:'<p>לכל עלה יש קבוצה עם הבסיס שלו. בכל צומת פנימי משווים את הקבוצות של שני הילדים:</p><ul><li><b>יש בסיס משותף:</b> לוקחים את החיתוך <bdi>(intersection)</bdi>. לדוגמה, החיתוך של <bdi>{A,G}</bdi> ו־<bdi>{A}</bdi> הוא <bdi>{A}</bdi>.</li><li><b>אין בסיס משותף:</b> לוקחים את האיחוד <bdi>(union)</bdi> ומוסיפים שינוי אחד. לדוגמה, האיחוד של <bdi>{C}</bdi> ו־<bdi>{T}</bdi> הוא <bdi>{C,T}</bdi>.</li></ul><p>אורך העמדה הוא מספר האיחודים. אורך העץ הוא הסכום של כל העמדות.</p>'},
@@ -124,7 +124,7 @@ en:{dir:'ltr',other:'עברית',h1:'Fitch parsimony practice: how long is the t
  note:{const:'This is a constant site: all bases are the same, so there are no unions.',single:'Only one sequence has a different base (a singleton). Such a site always has exactly one union, on any tree.',three:'There are three different bases here, so at least two changes are needed.',conflict:'There are only two bases here, but two changes are needed. This site conflicts with this tree (homoplasy).',fits:'Two bases and only one change: this site fits this tree.'},
  sum:'Summary',rem:'To remember',well:'What you got right away',newx:'New exercise',sure:'Start a new exercise? Your progress will be deleted. Click again to confirm.',
  at:l=>l.map(x=>x[1]?`position ${x[0]}, ${x[1]}`:`position ${x[0]}`).join('; '),
- e:{kind:w=>`<b>Remember:</b> first check whether the two children share a base. If they do: intersection. If not: union. (${w})`,u:w=>`<b>Remember:</b> a union takes all the bases of both children. (${w})`,i:w=>`<b>Remember:</b> an intersection keeps only the shared bases. (${w})`,len:w=>`<b>Remember:</b> the length of a position is its number of unions, not its number of bases. (${w})`,total:()=>'<b>Remember:</b> the tree length is the sum of the lengths of all positions.'},
+ e:{kind:w=>`First check whether the two children share a base. If they do: intersection. If not: union.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,u:w=>`A union takes all the bases of both children.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,i:w=>`An intersection keeps only the shared bases.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,len:w=>`The length of a position is its number of unions, not its number of bases.<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,total:()=>'The tree length is the sum of the lengths of all positions.'},
  none:'You made no mistakes.',first:(a,b)=>`${a} of ${b} nodes right on the first try.`,pos:l=>`Positions with no mistakes: ${l}.`,
  sci:'Note: the sets you found come from the first pass (tips to root). They are enough for the length, but they are not always the full set of possible ancestral states. That needs a second pass, from the root to the tips.',
  rs:'The Fitch rules',rb:'<p>Each tip has a set with its own base. At each internal node, compare the sets of its two children:</p><ul><li><b>They share a base:</b> take the intersection. For example, the intersection of <bdi>{A,G}</bdi> and <bdi>{A}</bdi> is <bdi>{A}</bdi>.</li><li><b>They share no base:</b> take the union and add one change. For example, the union of <bdi>{C}</bdi> and <bdi>{T}</bdi> is <bdi>{C,T}</bdi>.</li></ul><p>The length of a position is its number of unions. The tree length is the sum over all positions.</p>'}

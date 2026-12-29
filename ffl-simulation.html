@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מוטיב FFL: הסבר וסימולציה</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#1d2433; --muted:#5b6474; --line:#d9d4c8;
+  --sx:#c2410c; --y:#2563eb; --z:#0f766e; --ref:#8b8b8b; --thr:#9333ea; --accent:#0f766e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.55}
+header{padding:28px 16px 10px;max-width:1100px;margin:auto}
+h1{margin:0 0 6px;font-size:1.7rem}
+h2{font-size:1.2rem;margin:0 0 10px}
+.sub{color:var(--muted);margin:0}
+main{max-width:1100px;margin:auto;padding:0 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:8px 12px}
+legend{font-weight:600;padding:0 6px}
+label{display:block;margin:4px 0;cursor:pointer}
+input[type=range]{width:100%}
+.val{font-variant-numeric:tabular-nums;font-weight:600;direction:ltr;display:inline-block}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;margin:2px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+canvas{width:100%;display:block}
+.plots{display:flex;flex-direction:column;gap:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-left:6px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.read b{display:block;font-size:1.15rem;direction:ltr;text-align:right}
+.explain{background:#eef7f5;border-right:4px solid var(--accent);border-radius:8px;padding:10px 14px}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:none}
+.ans{display:none;background:#fff8e6;border-radius:8px;padding:8px 12px;margin-top:8px}
+.ans.show{display:block}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.ex div{background:var(--bg);border-radius:10px;padding:12px}
+.ltr{direction:ltr;unicode-bidi:embed}
+small{color:var(--muted)}
+footer{max-width:1100px;margin:auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+a{color:var(--accent)}
+
+.doc{line-height:1.75;font-size:1.02rem}
+.doc h2{font-size:1.2rem;margin:26px 0 8px;color:var(--accent)}
+.doc h2.doctitle{font-size:1.5rem;color:var(--ink);margin-top:0}
+.doc p{margin:0 0 12px}
+.doc .box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.doc .cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:9px 16px;border-radius:8px;font-weight:600;margin:4px 0 4px 8px}
+.doc .cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.doc .fig{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.doc table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:.95rem}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+.doc th{background:#eef7f5}
+.doc ul,.doc ol{margin:0 0 12px;padding-right:22px}
+.doc .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.jump a{display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;border-radius:8px;padding:6px 14px;font-weight:600}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>מוטיב ה-Feed-Forward Loop (FFL): סימולציה</h1>
+  <p class="sub">שנו את סוג המוטיב, את צורת האות ואת הפרמטרים, ונבאו מה יקרה ל-Z לפני שאתם לוחצים על "הרצה".</p>
+  <div class="jump"><a href="#params">מה כל פרמטר עושה</a><a href="#questions-card">שאלות</a></div>
+</header>
+<main>
+
+<div class="grid">
+  <div class="card">
+    <fieldset>
+      <legend>Coherent type 1 FFL: סוג השער ב-Z</legend>
+      <label><input type="radio" name="motif" value="and" checked> שער AND (צריך גם X וגם Y)</label>
+      <label><input type="radio" name="motif" value="or"> שער OR (מספיק X או Y)</label>
+      <label style="display:none"><input type="radio" name="motif" value="i1"></label>
+    </fieldset>
+    <fieldset>
+      <legend>האות S<sub>X</sub></legend>
+      <label><input type="radio" name="sig" value="on" checked> הדלקה (ON) והשארה</label>
+      <label><input type="radio" name="sig" value="off"> כיבוי (OFF) אחרי תקופה ארוכה</label>
+      <label><input type="radio" name="sig" value="pulse"> פולס קצר (הפרעת ON)</label>
+      <label><input type="radio" name="sig" value="dip"> נפילה קצרה באות רציף (הפרעת OFF)</label>
+      <label id="durRow">משך הפולס / הנפילה: <span class="val" id="durV"></span>
+        <input type="range" id="dur" min="0.1" max="4" step="0.05" value="0.4"></label>
+    </fieldset>
+    <fieldset>
+      <legend>פרמטרים</legend>
+      <label>סף ההפעלה של Y על Z (K<sub>YZ</sub>): <span class="val" id="kV"></span>
+        <input type="range" id="k" min="0.05" max="0.95" step="0.01" value="0.5"></label>
+      <label id="fRow" style="display:none">עוצמת הדיכוי על ידי Y (F): <span class="val" id="fV"></span>
+        <input type="range" id="f" min="1.5" max="30" step="0.5" value="3"></label>
+      <label style="display:none"><input type="checkbox" id="sy" checked></label>
+      <label><input type="checkbox" id="ref" checked> הצג רגולציה פשוטה להשוואה</label>
+    </fieldset>
+    <button id="run">▶ הרצה מונפשת</button>
+    <button id="reset" class="ghost">איפוס</button>
+  </div>
+
+  <div class="card">
+    <svg id="diagram" viewBox="0 0 520 190" width="100%" aria-label="תרשים המוטיב"></svg>
+    <div class="plots">
+      <canvas id="cS" height="70"></canvas>
+      <canvas id="cY" height="140"></canvas>
+      <canvas id="cZ" height="170"></canvas>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--sx)"></i>S<sub>X</sub> (X פעיל)</span>
+      <span><i class="sw" style="background:var(--y)"></i>Y</span>
+      <span><i class="sw" style="background:var(--thr)"></i>סף K<sub>YZ</sub></span>
+      <span><i class="sw" style="background:var(--z)"></i>Z במוטיב</span>
+      <span><i class="sw" style="background:var(--ref);height:0;border-top:3px dashed var(--ref)"></i>Z ברגולציה פשוטה</span>
+    </div>
+    <div class="read" id="read"></div>
+  </div>
+</div>
+
+<div class="card explain" id="explain"></div>
+
+<div class="card" id="questions-card">
+  <h2>נבאו, הריצו, השוו</h2>
+  <p><small>לחצו על "טען תרחיש", כתבו לעצמכם ניבוי, הריצו, ורק אז פתחו את התשובה.</small></p>
+  <div id="questions"></div>
+</div>
+
+</div>
+
+<div class="card doc" id="params">
+  <h2 class="doctitle">מה כל פרמטר וכל אפשרות עושים</h2>
+
+  <h2>סוג השער ב-Z</h2>
+  <p>השער קובע איך הפרומוטור של Z משלב את שני הקלטים שלו, X ו-Y.</p>
+  <ul>
+    <li><b>שער AND:</b> Z מיוצר רק כש-X פעיל <b>וגם</b> Y מעל הסף. דוגמה: מערכת הארבינוז.</li>
+    <li><b>שער OR:</b> מספיק ש-X פעיל <b>או</b> ש-Y מעל הסף. דוגמה: מערכת הפלגלה.</li>
+  </ul>
+
+  <h2>האות S<sub>X</sub></h2>
+  <p>האות מפעיל את X. בסימולציה X נעשה פעיל מיד כשהאות מופיע, ומפסיק מיד כשהאות נעלם, כי הפעלה על ידי אות מהירה בהרבה מייצור חלבון.</p>
+  <ul>
+    <li><b>הדלקה (ON):</b> האות מופיע בזמן 2 ונשאר. מראה מה קורה כשהמערכת נדלקת.</li>
+    <li><b>כיבוי (OFF):</b> האות היה קיים זמן רב (המערכת בשיווי משקל) ונעלם בזמן 3. מראה מה קורה כשהמערכת נכבית.</li>
+    <li><b>פולס קצר:</b> האות מופיע בזמן 2 לזמן קצר ונעלם. מדמה אות מקרי וקצר בסביבה.</li>
+    <li><b>נפילה קצרה:</b> האות רציף, נעלם בזמן 5 לזמן קצר וחוזר. מדמה אובדן קצר של האות.</li>
+  </ul>
+
+  <h2>משך הפולס / הנפילה</h2>
+  <p>כמה זמן נמשך הפולס או הנפילה (פעיל רק בשתי האפשרויות האלה). השוו פולס קצר מההשהיה לפולס ארוך ממנה.</p>
+
+  <h2>הסף K<sub>YZ</sub></h2>
+  <p>ריכוז Y שמעליו Y משפיע על שעתוק Z. הוא תלוי בעיקר בחוזק הקישור של Y לאתר שלו בפרומוטור של Z, ולכן מוטציה באתר יכולה לשנות אותו. בסימולציה הסף נמדד כחלק מהרמה המרבית של Y (0.5 = חצי מהמרבית), ומופיע כקו הסגול המקווקו בגרף של Y.</p>
+  <ul>
+    <li><b>בשער AND:</b> סף גבוה יותר נותן <b>השהיה ארוכה יותר בהדלקה</b>, כי Y צריך יותר זמן לעלות אליו. השהיה = <span class="ltr">ln(1/(1−K))</span>.</li>
+    <li><b>בשער OR:</b> סף נמוך יותר נותן <b>השהיה ארוכה יותר בכיבוי</b>, כי Y צריך יותר זמן לרדת מתחתיו. השהיה = <span class="ltr">ln(1/K)</span>.</li>
+  </ul>
+
+  <h2>הצג רגולציה פשוטה להשוואה</h2>
+  <p>הקו האפור המקווקו בגרף של Z: גן ש-X מפעיל ישירות, בלי Y, ושמגיע לאותה רמה סופית. זו נקודת ההשוואה. הוא גם מתאר מה היה קורה במוטנט שבו Y נמחק, כמו ΔfliA בניסוי הפלגלה.</p>
+
+  <h2>המספרים מתחת לגרפים</h2>
+  <ul>
+    <li><b>השהיה צפויה:</b> הזמן ש-Y צריך כדי לחצות את הסף, מחושב מהנוסחה.</li>
+    <li><b>T½:</b> הזמן עד ש-Z מגיע לחצי הדרך לרמה הסופית שלו (זמן התגובה), במוטיב וברגולציה הפשוטה.</li>
+    <li><b>רמה מרבית / מזערית:</b> בפולס, עד כמה Z הספיק לעלות; בנפילה, עד כמה ירד.</li>
+  </ul>
+
+  <h2>יחידות הזמן והמודל</h2>
+  <p>הזמן נמדד ביחידות של 1/α, כאשר α הוא קצב הפירוק והדילול של החלבון. בחיידקים, כשהחלבון יציב, יחידה כזו קרובה לזמן של דור תא. החלבונים מיוצרים בקצב קבוע כשהגן פעיל ומתפרקים בקצב α, והפרומוטור פועל כמתג: מעל הסף פעיל ומתחתיו לא. זהו מודל פשוט להבנת העיקרון. בתאים הפרומוטור אינו מתג חד, והמספרים המדויקים שונים.</p>
+</div>
+</main>
+<footer>
+מבוסס על Alon, Nat Rev Genet 2007; Mangan &amp; Alon, PNAS 2003; ועל <a href="https://www.weizmann.ac.il/mcb/alon/courses/systems-biology-2018" target="_blank" rel="noopener">הקורס של פרופ' אורי אלון (Systems Biology 2018, הרצאה 3)</a>.
+</footer>
+
+<script>
+(function(){
+const T=15, DT=0.005, N=Math.round(T/DT);
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let state={motif:'and',sig:'on',dur:0.4,k:0.5,f:3,sy:true,ref:true};
+let sim=null, cursor=N, anim=null;
+
+function signal(t){
+  const s=state.sig,d=state.dur;
+  if(s==='on') return t>=2?1:0;
+  if(s==='off') return t<3?1:0;
+  if(s==='pulse') return (t>=2&&t<2+d)?1:0;
+  return (t>=5&&t<5+d)?0:1; // dip
+}
+function prodZ(x,ya){
+  const m=state.motif, above=ya>state.k;
+  if(m==='and') return x*(above?1:0);
+  if(m==='or') return Math.max(x,above?1:0);
+  return x*(above?1/state.f:1);
+}
+function prodRef(x){return state.motif==='i1'?x/state.f:x;}
+
+function simulate(){
+  const ts=[],S=[],Y=[],Z=[],R=[];
+  const startOn = state.sig==='off'||state.sig==='dip';
+  let y=startOn?1:0, z=0, r=0;
+  if(startOn){ z=prodZ(1,y*(state.sy?1:0)); r=prodRef(1); }
+  for(let i=0;i<=N;i++){
+    const t=i*DT, x=signal(t), ya=y*(state.sy?1:0);
+    ts.push(t);S.push(x);Y.push(y);Z.push(z);R.push(r);
+    y+=DT*(x-y); z+=DT*(prodZ(x,ya)-z); r+=DT*(prodRef(x)-r);
+  }
+  return {ts,S,Y,Z,R};
+}
+
+function setupCanvas(c){
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=+c.getAttribute('height');
+  c.width=w*dpr; c.height=h*dpr; c.style.height=h+'px';
+  const ctx=c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w,h};
+}
+const PAD={l:44,r:12,t:10,b:22};
+function axes(ctx,w,h,ymax,label,showX){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle=css('--line'); ctx.lineWidth=1; ctx.fillStyle=css('--muted');
+  ctx.font='11px Arial'; ctx.direction='ltr'; ctx.textAlign='right';
+  const ph=h-PAD.t-PAD.b;
+  [0,ymax/2,ymax].forEach(v=>{
+    const yy=PAD.t+ph*(1-v/ymax);
+    ctx.beginPath();ctx.moveTo(PAD.l,yy);ctx.lineTo(w-PAD.r,yy);ctx.stroke();
+    ctx.fillText(v.toFixed(v<1&&v>0?2:(ymax<2?1:0)),PAD.l-4,yy+4);
+  });
+  ctx.textAlign='center';
+  for(let t=0;t<=T;t+=3){const xx=X(t,w);ctx.fillText(t,xx,h-6);}
+  ctx.save();ctx.translate(12,PAD.t+ph/2);ctx.rotate(-Math.PI/2);ctx.direction='rtl';ctx.fillText(label,0,0);ctx.restore();
+  if(showX){ctx.direction='rtl';ctx.textAlign='left';ctx.fillText('זמן (יחידות 1/α)',PAD.l+14,h-6);}
+}
+function X(t,w){return PAD.l+(w-PAD.l-PAD.r)*t/T;}
+function line(ctx,w,h,arr,ymax,color,upto,dash,lw){
+  const ph=h-PAD.t-PAD.b;
+  ctx.strokeStyle=color;ctx.lineWidth=lw||2.4;ctx.setLineDash(dash||[]);ctx.beginPath();
+  for(let i=0;i<=upto;i+=4){const xx=X(i*DT,w),yy=PAD.t+ph*(1-arr[i]/ymax);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
+  ctx.stroke();ctx.setLineDash([]);
+}
+function hline(ctx,w,h,v,ymax,color){
+  const ph=h-PAD.t-PAD.b,yy=PAD.t+ph*(1-v/ymax);
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(PAD.l,yy);ctx.lineTo(w-PAD.r,yy);ctx.stroke();ctx.setLineDash([]);
+}
+function vcursor(ctx,w,h,i){
+  if(i>=N)return; const xx=X(i*DT,w);
+  ctx.strokeStyle=css('--ink');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,PAD.t);ctx.lineTo(xx,h-PAD.b);ctx.stroke();
+}
+
+function draw(){
+  const up=cursor;
+  let a=setupCanvas($('cS'));axes(a.ctx,a.w,a.h,1,'S_X',false);line(a.ctx,a.w,a.h,sim.S,1,css('--sx'),up);vcursor(a.ctx,a.w,a.h,up);
+  a=setupCanvas($('cY'));axes(a.ctx,a.w,a.h,1,state.sy?'Y':'Y (לא פעיל)',false);
+  hline(a.ctx,a.w,a.h,state.k,1,css('--thr'));line(a.ctx,a.w,a.h,sim.Y,1,css('--y'),up,state.sy?[]:[2,4]);vcursor(a.ctx,a.w,a.h,up);
+  const zmax=Math.max(1,...sim.Z,...sim.R)>1.01?Math.ceil(Math.max(...sim.Z)*10)/10:1;
+  a=setupCanvas($('cZ'));axes(a.ctx,a.w,a.h,zmax,'Z',true);
+  if(state.ref)line(a.ctx,a.w,a.h,sim.R,zmax,css('--ref'),up,[7,5],2);
+  line(a.ctx,a.w,a.h,sim.Z,zmax,css('--z'),up);vcursor(a.ctx,a.w,a.h,up);
+  drawDiagram(Math.min(up,N));
+}
+
+function halfTime(arr,from,target){ // first time after 'from' crossing halfway from arr[from] to target
+  const i0=Math.round(from/DT), a0=arr[i0], half=(a0+target)/2;
+  for(let i=i0;i<=N;i++){ if((target>a0&&arr[i]>=half)||(target<a0&&arr[i]<=half)) return (i-i0)*DT; }
+  return null;
+}
+function fmt(v){return v==null?'—':v.toFixed(2);}
+function readout(){
+  const k=state.k,m=state.motif,s=state.sig,r=[];
+  if(m==='and') r.push(['השהיה צפויה בהדלקה',fmt(state.sy?Math.log(1/(1-k)):null)]);
+  if(m==='or') r.push(['השהיה צפויה בכיבוי',fmt(state.sy?Math.log(1/k):null)]);
+  if(m==='i1') r.push(['Y חוצה את הסף אחרי',fmt(state.sy?Math.log(1/(1-k)):null)]);
+  if(s==='on'){
+    const zs=sim.Z[N], rs=sim.R[N];
+    r.push(['T½ של Z במוטיב',fmt(zs>1e-3?halfTime(sim.Z,2,zs):null)]);
+    r.push(['T½ ברגולציה פשוטה',fmt(halfTime(sim.R,2,rs))]);
+  }
+  if(s==='off'){
+    r.push(['T½ של ירידת Z במוטיב',fmt(sim.Z[0]>1e-3?halfTime(sim.Z,3,0):null)]);
+    r.push(['T½ ברגולציה פשוטה',fmt(halfTime(sim.R,3,0))]);
+  }
+  if(s==='pulse'||s==='dip'){
+    const i0=Math.round((s==='pulse'?2:5)/DT);
+    const ext=s==='pulse'?Math.max(...sim.Z.slice(i0)):Math.min(...sim.Z.slice(i0));
+    r.push([s==='pulse'?'רמת Z המרבית':'רמת Z המזערית',ext.toFixed(2)]);
+    r.push([s==='pulse'?'רמת Z המרבית (פשוטה)':'רמת Z המזערית (פשוטה)',(s==='pulse'?Math.max(...sim.R.slice(i0)):Math.min(...sim.R.slice(i0))).toFixed(2)]);
+  }
+  $('read').innerHTML=r.map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+}
+
+const EXPL={
+ and:`<b>C1-FFL עם שער AND: עיכוב תלוי-סימן (sign-sensitive delay)</b><br>
+  כשהאות מופיע, X פעיל מיד, אבל Z צריך גם את Y. ל-Y לוקח זמן להצטבר עד הסף K<sub>YZ</sub>, ולכן יש השהיה בהדלקה.
+  כשהאות נעלם, X כבוי מיד, ובשער AND מספיק קלט אחד כבוי כדי לעצור את Z. לכן אין השהיה בכיבוי.
+  פולס קצר מההשהיה אינו מגיע ל-Z כלל: המוטיב הוא <b>גלאי התמדה</b> שמסנן אותות קצרים.`,
+ or:`<b>C1-FFL עם שער OR: השהיה בכיבוי</b><br>
+  כשהאות מופיע, X לבדו מספיק כדי להפעיל את Z, ולכן אין השהיה בהדלקה.
+  כשהאות נעלם, Y עדיין נמצא מעל הסף ומספיק כדי להמשיך את ייצור Z עד שהוא מתפרק. התוצאה היא <b>הגנה מפני אובדן קצר של האות</b>.`,
+ i1:`<b>I1-FFL: מחולל פולס ומאיץ תגובה</b><br>
+  X מפעיל את Z ישירות, ובמקביל מפעיל את Y שמדכא את Z. בהתחלה Z מיוצר בקצב מלא ועולה מהר. כש-Y חוצה את הסף, הייצור יורד.
+  בדיכוי חלקי (F קטן) Z מגיע לחצי מרמת שיווי המשקל מהר יותר מגן ברגולציה פשוטה עם אותה רמה סופית. בדיכוי חזק (F גדול) מתקבל <b>פולס</b>.`
+};
+function explain(){
+  let t=EXPL[state.motif];
+  if(!state.sy) t+=`<br><br><b>שימו לב:</b> S<sub>Y</sub> אינו נוכח, ולכן Y מיוצר אבל אינו פעיל.`;
+  $('explain').innerHTML=t;
+}
+
+// ---------- diagram ----------
+function drawDiagram(i){
+  const m=state.motif, x=sim.S[i], ya=sim.Y[i]*(state.sy?1:0), z=sim.Z[i];
+  const zmax=Math.max(1e-6,...sim.Z), zn=Math.min(1,z/Math.max(zmax,m==='i1'?zmax:1));
+  const fill=(v,c)=>`color-mix(in srgb, ${c} ${Math.round(15+85*Math.min(1,v))}%, white)`;
+  const thrOn=ya>state.k;
+  const gate=m==='or'?'OR':'AND';
+  const yzRepress=m==='i1';
+  const g=`
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${css('--ink')}"/></marker>
+    <marker id="bl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5,0L5,10" stroke="${css('--ink')}" stroke-width="3"/></marker>
+  </defs>
+  <text x="120" y="22" font-size="14" fill="${css('--sx')}" text-anchor="middle" direction="ltr">S_X ${x?'●':'○'}</text>
+  <line x1="120" y1="28" x2="120" y2="44" stroke="${css('--sx')}" stroke-width="2" marker-end="url(#ar)"/>
+  <circle cx="120" cy="65" r="20" fill="${fill(x,css('--sx'))}" stroke="${css('--ink')}"/><text x="120" y="70" text-anchor="middle" font-size="16" font-weight="700">X</text>
+  <circle cx="250" cy="110" r="20" fill="${fill(ya,css('--y'))}" stroke="${css('--ink')}" ${state.sy?'':'stroke-dasharray="4 3"'}/><text x="250" y="115" text-anchor="middle" font-size="16" font-weight="700">Y</text>
+  <line x1="138" y1="73" x2="230" y2="103" stroke="${css('--ink')}" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="85" y="125" width="70" height="26" rx="12" fill="#fde7c6" stroke="${css('--ink')}"/>
+  <text x="120" y="143" text-anchor="middle" font-size="13" font-weight="700" direction="ltr">${gate}</text>
+  <line x1="120" y1="85" x2="120" y2="124" stroke="${css('--ink')}" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="236" y1="125" x2="157" y2="137" stroke="${css('--ink')}" stroke-width="2" marker-end="url(${yzRepress?'#bl':'#ar'})"/>
+  <line x1="120" y1="151" x2="120" y2="160" stroke="${css('--ink')}" stroke-width="2"/>
+  <circle cx="120" cy="172" r="15" fill="${fill(zn,css('--z'))}" stroke="${css('--ink')}"/><text x="120" y="177" text-anchor="middle" font-size="14" font-weight="700">Z</text>
+  <text x="330" y="150" font-size="13" fill="${css('--muted')}">t = <tspan direction="ltr">${(i*DT).toFixed(1)}</tspan></text>
+  <text x="330" y="170" font-size="13" fill="${thrOn?css('--thr'):css('--muted')}">Y ${thrOn?'מעל הסף':'מתחת לסף'}</text>
+  <text x="330" y="40" font-size="14" font-weight="700" fill="${css('--ink')}">${m==='i1'?'I1-FFL':'C1-FFL'}</text>`;
+  $('diagram').innerHTML=g;
+}
+
+// ---------- controls ----------
+function readControls(){
+  state.motif=document.querySelector('input[name=motif]:checked').value;
+  state.sig=document.querySelector('input[name=sig]:checked').value;
+  state.dur=+$('dur').value; state.k=+$('k').value; state.f=+$('f').value;
+  state.sy=$('sy').checked; state.ref=$('ref').checked;
+  $('durV').textContent=state.dur.toFixed(2); $('kV').textContent=state.k.toFixed(2); $('fV').textContent=state.f.toFixed(1);
+  $('durRow').style.opacity=(state.sig==='pulse'||state.sig==='dip')?1:.4;
+  $('fRow').style.opacity=state.motif==='i1'?1:.4;
+}
+function update(){
+  if(anim){cancelAnimationFrame(anim);anim=null;}
+  readControls(); sim=simulate(); cursor=N; draw(); readout(); explain();
+}
+function run(){
+  if(anim)cancelAnimationFrame(anim);
+  cursor=0; const t0=performance.now(), total=4500;
+  const step=now=>{cursor=Math.min(N,Math.round(N*(now-t0)/total));draw();if(cursor<N)anim=requestAnimationFrame(step);else anim=null;};
+  anim=requestAnimationFrame(step);
+}
+function setControls(o){
+  if(o.motif)document.querySelector(`input[name=motif][value=${o.motif}]`).checked=true;
+  if(o.sig)document.querySelector(`input[name=sig][value=${o.sig}]`).checked=true;
+  if(o.dur!=null)$('dur').value=o.dur; if(o.k!=null)$('k').value=o.k; if(o.f!=null)$('f').value=o.f;
+  if(o.sy!=null)$('sy').checked=o.sy; $('ref').checked=true;
+  update();
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',update));
+$('run').onclick=run;
+$('reset').onclick=()=>setControls({motif:'and',sig:'on',dur:0.4,k:0.5,f:3,sy:true});
+window.addEventListener('resize',()=>{if(sim)draw();});
+
+// ---------- questions ----------
+const Q=[
+ {q:'C1-FFL עם AND, K = 0.5. האות מופיע לפולס קצר של 0.3 יחידות זמן. מה יקרה ל-Z?',
+  set:{motif:'and',sig:'pulse',dur:0.3,k:0.5,sy:true},
+  a:'Z לא יגיב כלל. ל-Y דרוש זמן של ln(1/(1−0.5)) ≈ 0.69 כדי להגיע לסף, והפולס קצר יותר. גן ברגולציה פשוטה כן מגיב לפולס. זהו תפקוד "גלאי ההתמדה".'},
+ {q:'אותו מוטיב, אבל עכשיו הפולס נמשך 2 יחידות זמן. תארו את צורת Z בהדלקה ובכיבוי.',
+  set:{motif:'and',sig:'pulse',dur:2,k:0.5,sy:true},
+  a:'Z מתחיל לעלות רק אחרי השהיה של כ-0.69. כשהאות נעלם, ייצור Z נפסק מיד, ו-Z יורד בדיוק כמו בגן ברגולציה פשוטה. ההשהיה קיימת רק בכיוון אחד: עיכוב תלוי-סימן.'},
+ {q:'הפרעת OFF: האות רציף, ואז נופל ל-0.5 יחידות זמן וחוזר. מה יקרה ל-Z בשער AND? ומה יקרה כשהאות חוזר?',
+  set:{motif:'and',sig:'dip',dur:0.5,k:0.5,sy:true},
+  a:'ייצור Z נעצר מיד עם הנפילה, ולכן אין הגנה מפני אובדן קצר של האות. כשהאות חוזר, Z חוזר מיד בלי השהיה, כי Y ירד רק ל-e^(−0.5) ≈ 0.61, שעדיין מעל הסף.'},
+ {q:'אותה נפילה קצרה, אבל עכשיו בשער OR. מה ההבדל?',
+  set:{motif:'or',sig:'dip',dur:0.5,k:0.5,sy:true},
+  a:'Z כמעט אינו משתנה. Y עדיין מעל הסף ולבדו מספיק בשער OR כדי להמשיך את הייצור. זו בדיוק ההגנה שנמדדה במערכת הפלגלה (FlhDC/FliA).'},
+ {q:'בשער AND, מה יקרה להשהיה בהדלקה אם נעלה את K<sub>YZ</sub> מ-0.5 ל-0.9?',
+  set:{motif:'and',sig:'on',k:0.9,sy:true},
+  a:'ההשהיה תתארך מ-ln2 ≈ 0.69 ל-ln10 ≈ 2.3. סף גבוה יותר פירושו ש-Y צריך להצטבר לרמה גבוהה יותר. כך אבולוציה יכולה "לכוונן" את אורך ההשהיה באמצעות מוטציות באתר הקישור.'},
+ {q:'שאלת סיכום: למערכת הארבינוז ולמערכת הפלגלה, בחרו את הגדרות הסימולציה שמתאימות לכל אחת ונמקו.',
+  set:{motif:'and',sig:'on',k:0.5,sy:true},
+  a:'ארבינוז: שער AND, צעד ON: השהיה בהדלקה בלבד (כ-20 דקות). פלגלה: שער OR, צעד OFF: השהיה בכיבוי בלבד (כשעה), שמגינה מפני אובדן קצר של האות.'}
+];
+$('questions').innerHTML=Q.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${x.q}<br>
+  <button class="ghost" data-set="${i}">טען תרחיש</button>
+  <button class="ghost" data-ans="${i}">הצג תשובה</button>
+  <div class="ans" id="ans${i}">${x.a}</div></div>`).join('');
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{setControls(Q[+b.dataset.set].set);window.scrollTo({top:0,behavior:'smooth'});});
+document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>$('ans'+b.dataset.ans).classList.toggle('show'));
+
+update();
+try{const q=new URLSearchParams(location.search);const o={};
+ if(q.get('gate')==='or'||q.get('gate')==='and')o.motif=q.get('gate');
+ if(['on','off','pulse','dip'].includes(q.get('sig')))o.sig=q.get('sig');
+ const k=parseFloat(q.get('k'));if(k>=0.05&&k<=0.95)o.k=k;
+ const d=parseFloat(q.get('dur'));if(d>=0.1&&d<=4)o.dur=d;
+ if(Object.keys(o).length)setControls(o);}catch(e){}
+})();
+</script>
+</body>
+</html>

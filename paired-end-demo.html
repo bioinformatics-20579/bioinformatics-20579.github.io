@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מיפוי קריאות paired-end: החסרה (deletion) והוספה (insertion)</title>
+<meta name="claude:search" content="An interactive Hebrew lesson page on mapping paired-end Illumina reads. A slider changes the size of a deletion or insertion between Read 1 and Read 2, and the same read pair is shown on the sample and on the reference with real bases. Includes an explanation of insert size, inner distance and spanning distance, and self-check questions.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap">
+<style>
+:root{--ink:#17181c;--soft:#55575f;--field:#f3f3f1;--line:#d9d9d5;--red:#c1272d;--blue:#1f6fb8;--amber:#8a5200}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.65 Assistant,Arial,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2{font-family:"Frank Ruhl Libre","Times New Roman",serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,42px);margin:32px 0 14px}h2{font-size:27px;margin:38px 0 10px}
+p{margin:0 0 14px}bdi{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+.scroll{overflow-x:auto}.red{color:var(--red)}.blue{color:var(--blue)}.amber{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="in">
+<h1>למה החסרה (<bdi>deletion</bdi>) מרחיקה את הקריאות, והוספה (<bdi>insertion</bdi>) מקרבת אותן?</h1>
+<p>בריצוף <bdi>paired-end</bdi> קוראים את שני הקצוות של אותו מקטע DNA. <bdi>Read 1</bdi> ו־<bdi>Read 2</bdi> פונות זו אל זו, והחלק שביניהן אינו נקרא. אחר כך ממפים את שתי הקריאות לגנום הייחוס (<bdi>reference</bdi>) ומודדים את המרחק ביניהן.</p>
+<p><b>לפני שמזיזים את הסרגל, נסו לנחש:</b> אם בדגימה יש החסרה (<bdi>deletion</bdi>) בין שתי הקריאות, האם המרחק ביניהן על ה־<bdi>reference</bdi> יהיה גדול יותר, קטן יותר או ללא שינוי? ומה יקרה בהוספה (<bdi>insertion</bdi>)?</p>
+</div>
+<style>
+.demo{background:var(--field);padding:20px 0 18px;margin-top:22px}
+.demo .in{max-width:860px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:12px}
+.ctl label,.ctl output{font-weight:700}
+.ctl input{flex:1 1 220px;height:44px;accent-color:var(--ink);cursor:pointer}
+.ctl input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#v{display:block;width:100%;min-width:640px;height:auto;direction:ltr;font-family:Assistant,Arial,sans-serif}
+#msg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin:12px 0 0;font-size:19px;font-weight:700}
+</style>
+<section class="demo" aria-label="הדגמה אינטראקטיבית"><div class="in">
+<div class="ctl"><label for="size">גודל ההחסרה (<bdi>deletion</bdi>) / ההוספה (<bdi>insertion</bdi>)</label><input type="range" id="size" min="0" max="6" step="1" value="0" dir="ltr"><output id="out" for="size"><bdi>0 bp</bdi></output></div>
+<div class="scroll" dir="ltr" tabindex="0" role="region" aria-label="תרשים הקריאות"><svg id="v" viewBox="0 0 680 476" role="img" aria-label="זוג קריאות בדגימה ועל הרפרנס"></svg></div>
+<div id="msg" aria-live="polite"></div>
+</div></section>
+<div class="in">
+<p style="color:var(--soft);font-size:15px;margin-top:12px">בכל לוח, למטה הדגימה (<bdi>sample</bdi>), כלומר ה־DNA שריצפנו, ולמעלה אותן שתי קריאות אחרי מיפוי ל־<bdi>reference</bdi>. <b class="amber">בכתום</b>: הבסיסים שהוחסרו או נוספו. <bdi>Read 2</bdi> נקראת מהגדיל המשלים, ולכן מוצגים בה הבסיסים המשלימים. בטלפון אפשר לגלול את התרשים הצידה.</p>
+
+<h2>ההסבר</h2>
+<p><b>החסרה או הוספה אינן משנות את אורך המקטע.</b> האורך נקבע בהכנת הספרייה, עוד לפני הריצוף. לכן בדגימה המרחק בין קצות הקריאות נשאר <bdi>20 bp</bdi>. מה שמשתנה הוא המרחק ביניהן על ה־<bdi>reference</bdi>.</p>
+<p><b class="red">החסרה (<bdi>deletion</bdi>) בדגימה: המרחק גדל.</b> ב־<bdi>reference</bdi> יש בסיסים שחסרים בדגימה. במקטע שריצפנו הם אינם קיימים, אבל על ה־<bdi>reference</bdi> הם נמצאים בין שתי הקריאות, ולכן הקריאות ממופות רחוק יותר זו מזו.</p>
+<p><b class="blue">הוספה (<bdi>insertion</bdi>) בדגימה: המרחק קטן.</b> חלק מ־20 הבסיסים של המקטע הם רצף נוסף שאינו קיים ב־<bdi>reference</bdi>. לרצף הזה אין מקום על ה־<bdi>reference</bdi>, ולכן הקריאות ממופות קרוב יותר זו לזו.</p>
+</div>
+<style>
+.rule{background:var(--ink);color:#fff;margin:26px 0 8px;padding:22px 0;font-size:20px;line-height:1.5}
+.rule h2{margin:0 0 10px}.rule p{margin:12px 0 0;font-size:17px}.rule .sum{margin:0 0 8px;font-size:21px}.rule ul{font-size:17px;margin-top:6px}.rule li{margin-bottom:4px}.rule .ex{border-top:1px solid #6a6b72;padding-top:14px;margin-top:16px}
+</style>
+<div class="rule"><div class="in"><h2>לסיכום</h2>
+<p class="sum"><b>בהחסרה (<bdi>deletion</bdi>)</b> לכן נראה את שתי הקריאות ממופות <b>רחוק יותר</b> זו מזו מהצפוי לפי אורך המקטע.</p>
+<p class="sum"><b>בהוספה (<bdi>insertion</bdi>)</b> לכן נראה את שתי הקריאות ממופות <b>קרוב יותר</b> זו לזו מהצפוי לפי אורך המקטע.</p>
+<p class="ex"><b>דוגמה:</b> אורך המקטע הוא <bdi>20 bp</bdi>.</p>
+<ul><li>בדגימה <b>חסרים</b> 5 בסיסים. המרחק על ה־<bdi>reference</bdi> יהיה <bdi><b>20 + 5 = 25 bp</b></bdi>.</li>
+<li>בדגימה <b>נוספו</b> 5 בסיסים. המרחק על ה־<bdi>reference</bdi> יהיה <bdi><b>20 − 5 = 15 bp</b></bdi>.</li></ul>
+<p><b>טעות נפוצה:</b> לחשוב שמרחק גדול יותר מעיד על DNA נוסף בדגימה. למעשה, מרחק גדול יותר מעיד שבדגימה <b>חסר</b> DNA שקיים ב־<bdi>reference</bdi>.</p></div></div>
+<style>
+dl{margin:0;border-top:1px solid var(--line)}dl div{display:grid;grid-template-columns:190px 1fr;gap:2px 18px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:700}dd{margin:0}@media(max-width:560px){dl div{grid-template-columns:1fr}}
+li{margin-bottom:9px}ul,ol{padding-inline-start:22px;margin:0}
+details{margin-top:4px}summary{cursor:pointer;color:var(--blue);font-weight:700;padding:9px 0;min-height:44px}
+.refs{border-top:1px solid var(--line);margin:40px 0 30px;padding-top:14px;font-size:14px;color:var(--soft);line-height:1.6;text-align:left}.refs a{color:var(--blue)}
+</style>
+<div class="in">
+<h2>מונחים</h2>
+<dl>
+<div><dt><bdi>Insert size</bdi></dt><dd>אורך ה־DNA שבין שני האדפטורים, כולל שתי הקריאות. כאן <bdi>20 bp</bdi>. שימו לב: אין קשר בין <bdi>insert</bdi> לבין הוספה (<bdi>insertion</bdi>).</dd></div>
+<div><dt><bdi>Inner distance</bdi></dt><dd>החלק שבין שתי הקריאות, שלא נקרא. כאן <bdi>20 − 6 − 6 = 8 bp</bdi>.</dd></div>
+<div><dt><bdi>Spanning distance</bdi></dt><dd>המרחק על ה־<bdi>reference</bdi> בין הקצוות החיצוניים של שתי הקריאות. בתוכנת IGV הוא נקרא <bdi>inferred insert size</bdi>.</dd></div>
+</dl>
+<h2>ומה קורה בנתונים אמיתיים?</h2>
+<ul>
+<li><b>את הדגימה לא רואים.</b> רואים רק את המרחק על ה־<bdi>reference</bdi>, וממנו מסיקים מה קרה בדגימה.</li>
+<li><b>אורכי המקטעים אינם אחידים.</b> לכן משווים כל זוג להתפלגות של הספרייה כולה, ומחפשים כמה זוגות חריגים באותו מקום. זוג אחד אינו הוכחה.</li>
+<li><b>ב־IGV הצבעים זהים לאלה שבהדגמה:</b> <span class="red">אדום</span> כשהמרחק גדול מהצפוי, <span class="blue">כחול</span> כשהוא קטן מהצפוי.</li>
+<li><b>הוספה (<bdi>insertion</bdi>) ארוכה עלולה להתפספס.</b> אם היא ארוכה מהמקטע, אף זוג קריאות אינו יכול להקיף אותה.</li>
+<li><b>החסרה (<bdi>deletion</bdi>) היא תמיד ביחס ל־<bdi>reference</bdi>.</b> כדי לדעת אם הרצף אבד בדגימה או נוסף בשושלת של ה־<bdi>reference</bdi>, צריך <bdi>outgroup</bdi> על העץ הפילוגנטי.</li>
+<li><b>המספרים כאן מוקטנים</b> כדי שאפשר יהיה לראות את הבסיסים. בספריות <bdi>Illumina</bdi> אורך המקטע הוא בדרך כלל כמה מאות בסיסים.</li>
+</ul>
+<h2>בדקו את עצמכם</h2>
+<p>בכל השאלות אורך המקטע הממוצע בספרייה הוא <bdi>400 bp</bdi>.</p>
+<ol>
+<li>כמה זוגות קריאות באותו אזור ממופים במרחק של כ־<bdi>700 bp</bdi>. מה כנראה קרה בדגימה?<details><summary>תשובה</summary>החסרה (<bdi>deletion</bdi>) של כ־<bdi>300 bp</bdi> בדגימה, ביחס ל־<bdi>reference</bdi>: <bdi>700 − 400 = 300</bdi>.</details></li>
+<li>באזור אחר כמה זוגות ממופים במרחק של כ־<bdi>320 bp</bdi>. מה כנראה קרה?<details><summary>תשובה</summary>הוספה (<bdi>insertion</bdi>) של כ־<bdi>80 bp</bdi> בדגימה: <bdi>400 − 320 = 80</bdi>.</details></li>
+<li>בדגימה יש הוספה (<bdi>insertion</bdi>) של <bdi>1,000 bp</bdi>. האם נראה זוגות קרובים מהצפוי שמקיפים אותה?<details><summary>תשובה</summary>לא. ההוספה ארוכה מהמקטע, ולכן אין מקטע ששני קצותיו נמצאים משני צדיה. נצפה לראות קריאות שבנות זוגן אינן ממופות, וקריאות שרק חלקן ממופה.</details></li>
+<li>מצאתם החסרה (<bdi>deletion</bdi>) של <bdi>300 bp</bdi> בדגימה, וגם ב־<bdi>outgroup</bdi> הרצף הזה חסר. מהו ההסבר החסכוני ביותר?<details><summary>תשובה</summary>הרצף נוסף בשושלת של ה־<bdi>reference</bdi>, ולא הוחסר בדגימה. הסבר זה דורש אירוע אחד. החסרה בדגימה הייתה דורשת אירוע נוסף שיסביר את החֶסֶר ב־<bdi>outgroup</bdi>.</details></li>
+</ol>
+<div class="refs" dir="ltr">Alkan, Coe &amp; Eichler 2011, <i>Nat Rev Genet</i> 12:363–376, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4108431/">review, see Figure 2</a><br>Chen et al. 2009, <i>Nat Methods</i> 6:677–681, <a href="https://doi.org/10.1038/nmeth.1363">BreakDancer</a><br>Thorvaldsdóttir et al. 2013, <i>Brief Bioinform</i> 14:178–192, <a href="https://doi.org/10.1093/bib/bbs017">IGV</a><br>Turner 2014, <i>Front Genet</i> 5:5, <a href="https://doi.org/10.3389/fgene.2014.00005">insert size and inner distance</a></div>
+</div>
+<script>
+{
+const REF='GGAATAGCCGCACGATCCGAAGTTGTTCAGTAGATACTCT',INS='TGAGGTAGCA',CUT=18,F=20,R=6,S=10,W=13.4;
+const COMP={A:'T',T:'A',C:'G',G:'C'},$=i=>document.getElementById(i),X=i=>4+i*W;
+const COL={gray:['#ebebe8','#8b8b86','#6f6f6b'],amber:['#ffdf9e','#a86500','#d98a0b'],purple:['#e9e6ff','#5a4fc0','#6a5fd0'],red:['#fde3e3','#b3262b','#d9363b'],blue:['#dcecfb','#1f6fb8','#2f86d6']};
+const txt=(x,y,s,o='')=>`<text x="${x}" y="${y}" dominant-baseline="central" fill="#17181c" ${o}>${s}</text>`;
+const base=(i,y,c)=>txt(X(i)+W/2,y+11,c,'text-anchor="middle" font-size="12.5"');
+const seq=(s,y,a,b)=>[...s].map((c,i)=>{const k=COL[i>=a&&i<b?'amber':'gray'];return `<rect x="${X(i)+.5}" y="${y}" width="${W-1}" height="22" rx="2" fill="${k[0]}" stroke="${k[1]}" stroke-width=".6"/>`+base(i,y,c)}).join('');
+const read=(i,y,s,k,cl)=>{const l=X(i),r=X(i+R),c=COL[cl],b='font-size="14" font-weight="700" ';
+ return `<rect x="${l}" y="${y}" width="${r-l}" height="22" fill="${c[0]}" stroke="${c[1]}"/>`+[...s].map((ch,j)=>base(i+j,y,ch)).join('')+
+ (k===1?`<polygon points="${r},${y-3} ${r+11},${y+11} ${r},${y+25}" fill="${c[2]}"/>`+txt(l-6,y+11,'Read 1 5′',b+'text-anchor="end"')
+ :`<polygon points="${l},${y-3} ${l-11},${y+11} ${l},${y+25}" fill="${c[2]}"/>`+txt(r+6,y+11,'5′ Read 2',b))};
+const pair=(a,b,y,t1,t2,cl)=>`<line x1="${X(a+R)}" y1="${y+11}" x2="${X(b)}" y2="${y+11}" stroke="#777" stroke-width="1.5" stroke-dasharray="4 3"/>`+read(a,y,t1,1,cl)+read(b,y,[...t2].map(c=>COMP[c]).join(''),2,cl);
+const measure=(a,b,y,ty,t)=>{const l=X(a)+1,r=X(b)-1;return `<path d="M${l} ${y}H${r}M${l} ${y-5}v10M${r} ${y-5}v10" fill="none" stroke="#777" stroke-width="1.5"/>`+txt((l+r)/2,ty,t,'text-anchor="middle" font-size="15" font-weight="700"')};
+const band=(a,b,c,d,y,cl)=>`<polygon points="${X(a)},${y} ${X(b)},${y} ${X(d)},${y+34} ${X(c)},${y+34}" fill="${COL[cl][2]}" fill-opacity=".25"/>`;
+function panel(y,del,n){
+ const s=del?REF.slice(0,CUT)+REF.slice(CUT+n):REF.slice(0,CUT)+INS.slice(0,n)+REF.slice(CUT),q=S+F-R,t1=s.substr(S,R),t2=s.substr(q,R),a=REF.indexOf(t1),b=REF.indexOf(t2),d=b+R-a,cl=d>F?'red':d<F?'blue':'gray';
+ return [txt(4,y+10,del?'Deletion in the sample':'Insertion in the sample','font-size="15" font-weight="700"')+
+ measure(a,b+R,y+42,y+28,`Spanning distance on reference: ${d} bp`)+pair(a,b,y+52,t1,t2,cl)+
+ band(a,a+R,S,S+R,y+102,cl)+band(b,b+R,q,q+R,y+102,cl)+(del?band(CUT,CUT+n,CUT,CUT,y+102,'amber'):band(CUT,CUT,CUT,CUT+n,y+102,'amber'))+
+ seq(REF,y+80,del?CUT:0,del?CUT+n:0)+txt(X(REF.length)+6,y+91,'Reference','font-size="13"')+
+ seq(s,y+136,del?0:CUT,del?0:CUT+n)+txt(X(s.length)+6,y+147,'Sample','font-size="13"')+
+ pair(S,q,y+164,t1,t2,'purple')+measure(S,S+F,y+198,y+213,'Insert size: 20 bp'),d]}
+function draw(){
+ const n=+$('size').value,[h1,d]=panel(0,true,n),[h2,i]=panel(244,false,n);
+ $('v').innerHTML=h1+h2;$('out').innerHTML=`<bdi>${n} bp</bdi>`;
+ $('msg').innerHTML=n?`<span class="red">החסרה (<bdi>deletion</bdi>): <bdi dir="ltr">20 + ${n} = ${d} bp</bdi>, רחוק יותר</span><span class="blue">הוספה (<bdi>insertion</bdi>): <bdi dir="ltr">20 − ${n} = ${i} bp</bdi>, קרוב יותר</span>`:'<span>אין הבדל בין הדגימה לרפרנס: המרחק הוא <bdi>20 bp</bdi></span>';
+ $('v').setAttribute('aria-label',`אורך המקטע 20 בסיסים. המרחק על הרפרנס: בהחסרה ${d}, בהוספה ${i}`)}
+$('size').addEventListener('input',draw);draw();
+}
+</script>
+</body>
+</html>

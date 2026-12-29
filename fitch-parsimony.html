@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תרגול שיטת Fitch: אורך העץ</title>
+<meta name="claude:search" content="An interactive exercise in Hebrew and English on Fitch parsimony. Students get a random alignment of five sequences and a rooted tree, give the Fitch set at each internal node, say if it is an intersection or a union, count the unions at each position and add up the tree length. Hints, answer checking and a final list of points to remember.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap">
+<style>
+:root{--ink:#17181c;--soft:#55575f;--field:#f3f3f1;--line:#d0d0cb;--red:#b3262b;--blue:#1f5f9e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+.in{max-width:860px;margin:0 auto;padding:0 18px}
+h1,h2{font-family:"Frank Ruhl Libre","Times New Roman",serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(27px,5vw,38px);margin:0}h2{font-size:25px;margin:0 0 10px}p{margin:0 0 10px}
+bdi{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{background:#ecece8}button.go{background:var(--ink);color:#fff}button.go:hover{background:#3a3b42}
+button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #2f86d6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:start;justify-content:space-between;gap:16px;padding-top:24px}
+.goal{margin:8px 0 16px;color:var(--soft)}
+</style>
+<div class="in"><div class="top"><h1 id="h1"></h1><button id="lang" class="link"></button></div><p class="goal" id="goal"></p></div>
+<style>
+.fig{background:var(--field);padding:14px 0 10px}.scroll{overflow-x:auto}
+#v{display:block;width:100%;height:auto;direction:ltr;font-family:Assistant,Arial,sans-serif}
+</style>
+<section class="fig"><div class="in"><div class="scroll" dir="ltr" tabindex="0" role="region" id="reg"><svg id="v" role="img"></svg></div></div></section>
+<style>
+.ask{padding-block:18px 8px}
+#fb{min-height:28px;margin:0 0 10px;padding-inline-start:12px;border-inline-start:4px solid var(--line)}
+#fb.good{border-color:#2c7a3f}#fb.bad{border-color:var(--red)}#fb.tell{border-color:var(--blue)}#fb b{font-weight:700}
+#q{font-size:21px;font-weight:700;line-height:1.35;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.gap{width:14px}
+.b{width:52px;height:52px;padding:0;font-size:21px;font-weight:700;background:var(--f);border:2px solid var(--s)}
+.b:hover{background:var(--f);filter:brightness(.95)}
+.b[aria-pressed=true]{background:var(--s);color:#fff}
+.k[aria-pressed=true]{background:var(--ink);color:#fff}
+#tin{font:inherit;font-size:21px;width:90px;height:48px;padding:0 10px;border:1.5px solid var(--ink);border-radius:8px;text-align:center}
+@media(max-width:420px){.k{padding:6px 10px}}#end li{margin-bottom:8px}#end ul{margin:0 0 18px;padding-inline-start:22px}
+</style>
+<main class="in ask">
+<p id="fb" aria-live="polite"></p>
+<p id="q" tabindex="-1"></p>
+<form id="node"><div class="row"><span id="bases" class="row" dir="ltr" role="group" style="margin:0"></span><span class="gap"></span><span class="row" role="group" id="kinds" style="margin:0"><button type="button" class="k" data-k="i"></button><button type="button" class="k" data-k="u"></button></span></div>
+<div class="row"><button class="go" id="chk"></button><button type="button" class="dk"></button></div></form>
+<div id="len" hidden><div class="row"><span class="row" id="nums" dir="ltr" role="group" style="margin:0"></span><button type="button" class="dk"></button></div></div>
+<div id="next" hidden><button class="go" id="nx"></button></div>
+<form id="total" hidden><div class="row"><input id="tin" inputmode="numeric" autocomplete="off" dir="ltr"><button class="go" id="tchk"></button><button type="button" class="dk"></button></div></form>
+<div id="end" hidden></div>
+</main>
+<style>
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;padding-bottom:28px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;padding:9px 0;min-height:44px}
+.ref a{color:var(--blue)}.ref{font-size:14px;color:var(--soft);margin-top:12px}
+</style>
+<div class="in"><div class="foot"><details id="rules"><summary id="rs"></summary><div id="rb"></div></details><button id="again" class="link"></button><p class="ref" dir="ltr">Fitch 1971, <i>Systematic Zoology</i> 20:406–416, <a href="https://doi.org/10.2307/2412116">doi:10.2307/2412116</a></p></div></div>
+<script>
+{
+/*core*/
+const B='ACGT',R=n=>Math.floor(Math.random()*n),NP=6;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const grow=(a,b)=>{if(b-a===1)return a;const m=a+1+R(b-a-1);return [grow(a,m),grow(m,b)]};
+function nodesOf(tree){
+ const all=[];const walk=t=>{if(typeof t==='number')return {tip:t,y:t,h:0};const k=t.map(walk),n={kids:k,y:(k[0].y+k[1].y)/2,h:1+Math.max(k[0].h,k[1].h)};all.push(n);return n};
+ walk(tree);all.sort((a,b)=>a.h-b.h||a.y-b.y);all.forEach((n,i)=>n.id=i);return all}
+const inter=(a,b)=>[...a].filter(c=>b.includes(c)).join(''),union=(a,b)=>[...B].filter(c=>a.includes(c)||b.includes(c)).join('');
+function fitch(nodes,col){const r=[];const g=k=>k.kids?r[k.id].s:col[k.tip];
+ nodes.forEach(n=>{const a=g(n.kids[0]),b=g(n.kids[1]),x=inter(a,b);r[n.id]=x?{s:x,k:'i',a,b}:{s:union(a,b),k:'u',a,b}});return r}
+const lenOf=r=>r.filter(x=>x.k==='u').length;
+const counts=col=>[...B].map(c=>[...col].filter(x=>x===c).length).filter(Boolean).sort((a,b)=>b-a);
+function typeOf(col,L){const c=counts(col);return c.length===1?'const':c.length>2?'three':c[1]===1?'single':L===2?'conflict':'fits'}
+function makeSite(nodes,want){for(;;){const col=Array.from({length:5},()=>B[R(4)]).join('');if(counts(col).length>3)continue;const L=lenOf(fitch(nodes,col));if(want.includes(typeOf(col,L)))return col}}
+function makeExercise(){
+ const tree=grow(0,5),nodes=nodesOf(tree);
+ for(;;){const cols=['const','single','conflict','three','fits'].map(w=>makeSite(nodes,[w]));cols.push(makeSite(nodes,['conflict','three','fits']));
+  if(new Set(cols).size<NP)continue;shuffle(cols);const L=lenOf(fitch(nodes,cols[0]));if(L>=1&&L<=3)return {tree,cols}}}
+/*end*/
+const KEY='fitch-exercise-1',$=i=>document.getElementById(i),set=s=>`<bdi>{${[...s].join(',')}}</bdi>`;
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},put(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const COL={A:['#dcf0de','#2c7a3f'],C:['#dceafa','#1f5f9e'],G:['#ffe7bd','#a35c00'],T:['#fbdedd','#b3262b']};
+const T={
+he:{dir:'rtl',other:'English',h1:'תרגול שיטת Fitch: מהו אורך העץ?',
+ goal:'אורך העץ הוא מספר השינויים (מוטציות) הקטן ביותר שמסביר את כל הרצפים על העץ הנתון. בכל עמדה עוברים על הצמתים הפנימיים, מהעלים אל השורש.',
+ fig:'העץ ועימוד הרצפים',i:'חיתוך <bdi>(intersection)</bdi>',u:'איחוד <bdi>(union)</bdi>',chk:'בדיקה',dk:'לא יודע/ת',bases:'בסיסים בקבוצה',kinds:'חיתוך או איחוד',nums:'מספר האיחודים',
+ qn:(p,n)=>`עמדה ${p}: מהי קבוצת Fitch בצומת <bdi>${n}</bdi>? האם זה חיתוך או איחוד?`,
+ ql:p=>`כמה איחודים יש בעמדה ${p}? זהו אורך העמדה.`,qx:(p,l)=>`אורך עמדה ${p} הוא ${l}.`,qt:'סכמו את אורכי כל העמדות. מהו אורך העץ?',qe:l=>`סיימתם. אורך העץ הוא ${l}.`,
+ nx:p=>`לעמדה ${p}`,nt:'לחישוב אורך העץ',len:'length',
+ ok:'נכון.',needB:'בחרו גם את הבסיסים שבקבוצה.',needK:'חסר סוג הפעולה: האם זה חיתוך או איחוד?',needBoth:'בחרו את הבסיסים שבקבוצה, ואז חיתוך או איחוד.',needN:'כתבו מספר שלם.',
+ hk:(n,x,y,a,b)=>`עוד לא. הילדים של <bdi>${n}</bdi> הם <bdi>${x}</bdi> עם ${a} ו־<bdi>${y}</bdi> עם ${b}. האם יש בסיס שמופיע בשתי הקבוצות?`,
+ hu:(a,b)=>`סוג הפעולה נכון, אבל הקבוצה לא. באיחוד נכנס כל בסיס שמופיע ב־${a} או ב־${b}.`,
+ hi:(a,b)=>`סוג הפעולה נכון, אבל הקבוצה לא. בחיתוך נשארים רק הבסיסים שמופיעים גם ב־${a} וגם ב־${b}.`,
+ hd:(n,x,y,a,b)=>`רמז: הילדים של <bdi>${n}</bdi> הם <bdi>${x}</bdi> עם ${a} ו־<bdi>${y}</bdi> עם ${b}. האם יש בסיס משותף?`,
+ ri:(a,b,s)=>`התשובה: ${s}, חיתוך. ל־${a} ול־${b} יש בסיס משותף.`,ru:(a,b,s)=>`התשובה: ${s}, איחוד. ל־${a} ול־${b} אין בסיס משותף, ולכן מוסיפים שינוי אחד.`,
+ hl:'עוד לא. ספרו את הצמתים שמסומנים ב־<bdi>+1</bdi> על העץ.',rl:l=>`התשובה: ${l}. זהו מספר הצמתים שמסומנים ב־<bdi>+1</bdi>.`,
+ ht:'עוד לא. חברו את המספרים שבשורת ה־<bdi>length</bdi> שמתחת לרצפים.',rt:e=>`התשובה: <bdi>${e}</bdi>.`,
+ note:{const:'זו עמדה קבועה: כל הבסיסים זהים, ולכן אין איחודים.',single:'רק לרצף אחד יש בסיס שונה <bdi>(singleton)</bdi>. בעמדה כזו יש תמיד איחוד אחד בדיוק, בכל עץ.',three:'יש כאן שלושה בסיסים שונים, ולכן נדרשים לפחות שני שינויים.',conflict:'יש כאן רק שני בסיסים, אבל נדרשים שני שינויים. העמדה אינה תואמת את העץ הזה (הומופלזיה).',fits:'שני בסיסים ושינוי אחד בלבד: העמדה תואמת את העץ הזה.'},
+ sum:'סיכום',rem:'לזכור',well:'מה ידעתם מיד',newx:'תרגיל חדש',sure:'להתחיל תרגיל חדש? ההתקדמות תימחק. לחצו שוב לאישור.',
+ at:l=>l.map(x=>x[1]?`עמדה ${x[0]}, <bdi>${x[1]}</bdi>`:`עמדה ${x[0]}`).join('; '),
+ e:{kind:w=>`<b>זכרו:</b> קודם בודקים אם יש בסיס משותף לשני הילדים. יש: חיתוך. אין: איחוד. (${w})`,u:w=>`<b>זכרו:</b> באיחוד נכנסים כל הבסיסים של שני הילדים. (${w})`,i:w=>`<b>זכרו:</b> בחיתוך נשארים רק הבסיסים המשותפים. (${w})`,len:w=>`<b>זכרו:</b> אורך העמדה הוא מספר האיחודים, לא מספר הבסיסים. (${w})`,total:()=>'<b>זכרו:</b> אורך העץ הוא סכום האורכים של כל העמדות.'},
+ none:'לא היו טעויות.',first:(a,b)=>`${a} מתוך ${b} הצמתים נכונים בניסיון הראשון.`,pos:l=>`עמדות שלמות בלי טעות: ${l}.`,
+ sci:'שימו לב: הקבוצות שחישבתם הן של המעבר הראשון (מהעלים אל השורש). הן מספיקות לחישוב האורך, אבל אינן בהכרח כל המצבים האבותיים האפשריים. לשם כך נדרש מעבר שני, מהשורש אל העלים.',
+ rs:'הכללים של Fitch',rb:'<p>לכל עלה יש קבוצה עם הבסיס שלו. בכל צומת פנימי משווים את הקבוצות של שני הילדים:</p><ul><li><b>יש בסיס משותף:</b> לוקחים את החיתוך <bdi>(intersection)</bdi>. לדוגמה, החיתוך של <bdi>{A,G}</bdi> ו־<bdi>{A}</bdi> הוא <bdi>{A}</bdi>.</li><li><b>אין בסיס משותף:</b> לוקחים את האיחוד <bdi>(union)</bdi> ומוסיפים שינוי אחד. לדוגמה, האיחוד של <bdi>{C}</bdi> ו־<bdi>{T}</bdi> הוא <bdi>{C,T}</bdi>.</li></ul><p>אורך העמדה הוא מספר האיחודים. אורך העץ הוא הסכום של כל העמדות.</p>'},
+en:{dir:'ltr',other:'עברית',h1:'Fitch parsimony practice: how long is the tree?',
+ goal:'Tree length is the smallest number of changes (mutations) that explains all the sequences on the given tree. At each position, work through the internal nodes from the tips to the root.',
+ fig:'Tree and alignment',i:'Intersection',u:'Union',chk:'Check',dk:"I don't know",bases:'Bases in the set',kinds:'Intersection or union',nums:'Number of unions',
+ qn:(p,n)=>`Position ${p}: what is the Fitch set at ${n}? Is it an intersection or a union?`,
+ ql:p=>`How many unions are there at position ${p}? This is its length.`,qx:(p,l)=>`The length of position ${p} is ${l}.`,qt:'Add up the lengths of all positions. What is the length of the tree?',qe:l=>`Finished. The tree length is ${l}.`,
+ nx:p=>`Go to position ${p}`,nt:'Go to the tree length',len:'length',
+ ok:'Correct.',needB:'Also choose the bases in the set.',needK:'One thing is missing: is it an intersection or a union?',needBoth:'Choose the bases in the set, then intersection or union.',needN:'Enter a whole number.',
+ hk:(n,x,y,a,b)=>`Not yet. The children of ${n} are ${x} with ${a} and ${y} with ${b}. Is there a base that appears in both sets?`,
+ hu:(a,b)=>`The operation is right, but the set isn't. A union takes every base that appears in ${a} or in ${b}.`,
+ hi:(a,b)=>`The operation is right, but the set isn't. An intersection keeps only the bases that appear in both ${a} and ${b}.`,
+ hd:(n,x,y,a,b)=>`Hint: the children of ${n} are ${x} with ${a} and ${y} with ${b}. Do they share a base?`,
+ ri:(a,b,s)=>`The answer is ${s}, an intersection. ${a} and ${b} share a base.`,ru:(a,b,s)=>`The answer is ${s}, a union. ${a} and ${b} share no base, so one change is added.`,
+ hl:'Not yet. Count the nodes marked <bdi>+1</bdi> on the tree.',rl:l=>`The answer is ${l}, the number of nodes marked <bdi>+1</bdi>.`,
+ ht:'Not yet. Add the numbers in the length row under the sequences.',rt:e=>`The answer: <bdi>${e}</bdi>.`,
+ note:{const:'This is a constant site: all bases are the same, so there are no unions.',single:'Only one sequence has a different base (a singleton). Such a site always has exactly one union, on any tree.',three:'There are three different bases here, so at least two changes are needed.',conflict:'There are only two bases here, but two changes are needed. This site conflicts with this tree (homoplasy).',fits:'Two bases and only one change: this site fits this tree.'},
+ sum:'Summary',rem:'To remember',well:'What you got right away',newx:'New exercise',sure:'Start a new exercise? Your progress will be deleted. Click again to confirm.',
+ at:l=>l.map(x=>x[1]?`position ${x[0]}, ${x[1]}`:`position ${x[0]}`).join('; '),
+ e:{kind:w=>`<b>Remember:</b> first check whether the two children share a base. If they do: intersection. If not: union. (${w})`,u:w=>`<b>Remember:</b> a union takes all the bases of both children. (${w})`,i:w=>`<b>Remember:</b> an intersection keeps only the shared bases. (${w})`,len:w=>`<b>Remember:</b> the length of a position is its number of unions, not its number of bases. (${w})`,total:()=>'<b>Remember:</b> the tree length is the sum of the lengths of all positions.'},
+ none:'You made no mistakes.',first:(a,b)=>`${a} of ${b} nodes right on the first try.`,pos:l=>`Positions with no mistakes: ${l}.`,
+ sci:'Note: the sets you found come from the first pass (tips to root). They are enough for the length, but they are not always the full set of possible ancestral states. That needs a second pass, from the root to the tips.',
+ rs:'The Fitch rules',rb:'<p>Each tip has a set with its own base. At each internal node, compare the sets of its two children:</p><ul><li><b>They share a base:</b> take the intersection. For example, the intersection of <bdi>{A,G}</bdi> and <bdi>{A}</bdi> is <bdi>{A}</bdi>.</li><li><b>They share no base:</b> take the union and add one change. For example, the union of <bdi>{C}</bdi> and <bdi>{T}</bdi> is <bdi>{C,T}</bdi>.</li></ul><p>The length of a position is its number of unions. The tree length is the sum over all positions.</p>'}
+};
+let S,N,F,pick='',kind='',sure=false;
+const fresh=lang=>({lang,...makeExercise(),p:0,k:0,ph:'node',tries:0,lens:[],errs:[],fb:null,cls:''});
+const setup=()=>{N=nodesOf(S.tree);F=S.cols.map(c=>fitch(N,c));pick='';kind=''};
+const L=()=>T[S.lang],nm=k=>k.kids?'N'+(k.id+1):'S'+(k.tip+1);
+const args=()=>{const n=N[S.k],r=F[S.p][S.k];return {n:nm(n),x:nm(n.kids[0]),y:nm(n.kids[1]),a:r.a,b:r.b,s:r.s,k:r.k}};
+function say(key,cls,a){S.fb=key?{key,a}:null;S.cls=cls||''}
+function fbHTML(){if(!S.fb)return '';const t=L(),{key,a}=S.fb;
+ if(key==='h')return t[a.h](...(a.h==='hk'||a.h==='hd'?[a.n,a.x,a.y,set(a.a),set(a.b)]:[set(a.a),set(a.b)]));
+ if(key==='r')return t['r'+a.k](set(a.a),set(a.b),set(a.s));
+ if(key==='note')return (a.pre==='ok'?t.ok:t.rl(a.l))+' '+t.note[a.ty];
+ if(key==='rt')return t.rt(a);return t[key]}
+function draw(){
+ const col=S.cols[S.p],r=F[S.p],done=S.ph==='node'?S.k:4,fin=S.ph==='total'||S.ph==='end',nar=innerWidth<640,step=nar?54:48,Y=i=>58+i*step,tx=nar?262:430,maxH=N[3].h,dx=Math.min(nar?68:112,(nar?208:350)/maxH),NX=n=>tx-n.h*dx-(nar?6:10),tw=nar?18:22,fs=nar?17:14,g=[];
+ const hint=S.ph==='node'&&S.tries>0?N[S.k].kids:[];
+ const tile=(x,y,c,w)=>`<rect x="${x}" y="${y-w/2}" width="${w}" height="${w}" rx="3" fill="${COL[c][0]}" stroke="${COL[c][1]}"/><text x="${x+w/2}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${w*.68}" font-weight="700" fill="#17181c">${c}</text>`;
+ const sx=nar?330:520,cw=nar?26:30;
+ if(!fin)g.push(`<rect x="${sx+S.p*cw}" y="14" width="${cw}" height="${Y(4)+58-14}" rx="6" fill="#fff" stroke="#17181c" stroke-width="2"/>`);
+ N.forEach(n=>{const x=NX(n),y=Y(n.y);n.kids.forEach(k=>{const kx=k.kids?NX(k):tx;g.push(`<path d="M${x} ${y}V${Y(k.y)}H${kx}" fill="none" stroke="#17181c" stroke-width="2"/>`)})});
+ const root=N[3],low=new Set(N.map(n=>n.kids[1]));g.push(`<path d="M${NX(root)-(nar?30:52)} ${Y(root.y)}H${NX(root)}" stroke="#17181c" stroke-width="2"/>`);
+ N.forEach(n=>{const x=NX(n),y=Y(n.y),on=n.id<done&&!fin,act=S.ph==='node'&&n.id===S.k,hi=hint.includes(n),s=on?r[n.id].s:'',w=on?Math.max(34,s.length*tw+10):34;
+  g.push(`<rect x="${x-w/2}" y="${y-16}" width="${w}" height="32" rx="6" fill="${act?'#17181c':'#fff'}" stroke="${hi?'#2f86d6':'#17181c'}" stroke-width="${hi?4:act?2:1.5}" ${on||act?'':'stroke-dasharray="4 3"'}/>`);
+  if(on)[...s].forEach((c,i)=>g.push(tile(x-s.length*tw/2+i*tw+1,y,c,tw-2)));
+  else if(!fin)g.push(`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="${act?'#fff':'#77787f'}">?</text>`);
+  g.push(`<text x="${x-w/2-4}" y="${low.has(n)?y+(nar?24:22):y-(nar?15:13)}" text-anchor="end" font-size="${fs}" font-weight="700" fill="#17181c">N${n.id+1}</text>`);
+  const by=n.kids[0].kids&&!n.kids[1].kids?y+19:y-18.5;if(on&&r[n.id].k==='u')g.push(`<rect x="${x+w/2-6}" y="${by-9.5}" width="27" height="19" rx="9" fill="#17181c"/><text x="${x+w/2+7.5}" y="${by}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#fff">+1</text>`)});
+ for(let i=0;i<5;i++){const y=Y(i),hi=hint.some(k=>k.tip===i);
+  if(!fin){g.push(tile(tx,y,col[i],26));if(hi)g.push(`<rect x="${tx-4}" y="${y-17}" width="34" height="34" rx="6" fill="none" stroke="#2f86d6" stroke-width="4"/>`)}
+  g.push(`<text x="${tx+(fin?8:40)}" y="${y}" dominant-baseline="central" font-size="16" font-weight="700" fill="#17181c">S${i+1}</text>`);
+  S.cols.forEach((c,p)=>{const X=sx+p*cw;g.push(p===S.p||fin?tile(X+cw/2-11,y,c[i],22):`<text x="${X+cw/2}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="16" fill="#6c6d74">${c[i]}</text>`)})}
+ S.cols.forEach((c,p)=>{const X=sx+p*cw+cw/2,cur=p===S.p&&!fin;g.push(`<text x="${X}" y="27" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="${cur?700:400}" fill="${cur?'#17181c':'#55575f'}">${p+1}</text>`);
+  g.push(`<text x="${X}" y="${Y(4)+42}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#17181c">${S.lens[p]??'·'}</text>`)});
+ g.push(`<text x="${sx-8}" y="${Y(4)+42}" text-anchor="end" dominant-baseline="central" font-size="${fs}" fill="#17181c">length</text>`);
+ if(fin)g.push(`<text x="${sx+6*cw+8}" y="${Y(4)+42}" dominant-baseline="central" font-size="17" font-weight="700" fill="#17181c">= ${S.ph==='end'?S.lens.reduce((a,b)=>a+b,0):'?'}</text>`);
+ $('v').setAttribute('viewBox',`0 0 ${nar?(fin?530:492):750} ${Y(4)+66}`);$('v').innerHTML=g.join('');
+ const nw=k=>k.kids?'('+k.kids.map(nw).join(', ')+')N'+(k.id+1):`S${k.tip+1}${fin?'':' '+col[k.tip]}`;
+ $('v').setAttribute('aria-label',nw(N[3])+(fin?'':'. '+r.slice(0,done).map((q,i)=>`N${i+1} {${[...q.s].join(',')}}${q.k==='u'?' +1':''}`).join(', '))+'. length: '+S.lens.join(', '))}
+function render(focus){
+ const t=L(),d=document.documentElement;d.lang=S.lang;d.dir=t.dir;document.title=t.h1;$('h1').textContent=t.h1;$('goal').innerHTML=t.goal;$('lang').textContent=t.other;$('lang').lang=S.lang==='he'?'en':'he';$('reg').setAttribute('aria-label',t.fig);
+ $('bases').setAttribute('aria-label',t.bases);$('kinds').setAttribute('aria-label',t.kinds);$('nums').setAttribute('aria-label',t.nums);$('tin').setAttribute('aria-label',t.qt);
+ document.querySelectorAll('.k').forEach(b=>{b.innerHTML=t[b.dataset.k];b.setAttribute('aria-pressed',b.dataset.k===kind)});document.querySelectorAll('.b').forEach(b=>b.setAttribute('aria-pressed',pick.includes(b.dataset.b)));
+ $('chk').textContent=$('tchk').textContent=t.chk;document.querySelectorAll('.dk').forEach(b=>b.textContent=t.dk);$('rs').textContent=t.rs;$('rb').innerHTML=t.rb;$('again').textContent=sure?t.sure:t.newx;
+ for(const [id,ph] of [['node','node'],['len','len'],['next','next'],['total','total'],['end','end']])$(id).hidden=S.ph!==ph;
+ const p=S.p+1,sum=S.lens.reduce((a,b)=>a+b,0);
+ $('q').innerHTML={node:()=>t.qn(p,nm(N[S.k]||N[0])),len:()=>t.ql(p),next:()=>t.qx(p,S.lens[S.p]),total:()=>t.qt,end:()=>t.qe(sum)}[S.ph]();
+ $('nx').textContent=S.p<NP-1?t.nx(p+1):t.nt;
+ const f=fbHTML();$('fb').innerHTML=f;$('fb').className=S.cls;$('fb').hidden=false;$('fb').style.visibility=f?'visible':'hidden';
+ if(S.ph==='end')$('end').innerHTML=summary();
+ draw();store.put(S);if(focus)$('q').focus({preventScroll:true})}
+function summary(){const t=L(),by={},bad=new Set();
+ S.errs.forEach(e=>{if(e.n!=null||e.t==='len')bad.add(e.p);(by[e.t]??=[]);const w=[e.p+1,e.n!=null?'N'+(e.n+1):''];if(!by[e.t].some(x=>x[0]===w[0]&&x[1]===w[1]))by[e.t].push(w)});
+ const li=['kind','u','i','len','total'].filter(k=>by[k]).map(k=>`<li>${t.e[k](t.at(by[k]))}</li>`).join(''),miss=new Set(S.errs.filter(e=>e.n!=null).map(e=>e.p+'-'+e.n)).size,good=S.cols.map((_,i)=>i).filter(i=>!bad.has(i)).map(i=>i+1);
+ return `<h2>${t.rem}</h2><ul>${li||`<li>${t.none}</li>`}</ul><h2>${t.well}</h2><ul><li>${t.first(NP*4-miss,NP*4)}</li>${good.length?`<li>${t.pos(good.join(', '))}</li>`:''}</ul><p>${t.sci}</p><button class="go" id="new2">${t.newx}</button>`}
+const err=t=>S.errs.push({p:S.p,n:S.ph==='node'?S.k:null,t});
+function advance(){S.k++;S.tries=0;pick='';kind='';if(S.k===4)S.ph='len'}
+function wrong(t,h){err(t);const a=args();if(S.tries++){say('r','tell',a);advance()}else say('h','bad',{...a,h})}
+$('node').onsubmit=e=>{e.preventDefault();const a=args();
+ if(!pick||!kind)say(pick?'needK':kind?'needB':'needBoth','bad');
+ else if(kind!==a.k)wrong('kind','hk');else if(pick!==a.s)wrong(a.k,'h'+a.k);else{say('ok','good');advance()}
+ render(S.tries===0)};
+function setLen(pre){const l=lenOf(F[S.p]);S.lens[S.p]=l;S.ph='next';S.tries=0;say('note',pre==='ok'?'good':'tell',{pre,l,ty:typeOf(S.cols[S.p],l)})}
+function answerLen(v){if(v===lenOf(F[S.p]))setLen('ok');else{err('len');if(S.tries++)setLen('no');else say('hl','bad')}render(S.ph==='next')}
+function answerTotal(v){const s=S.lens.reduce((a,b)=>a+b,0),end=()=>{S.ph='end';S.tries=0};
+ if(v===s){say('ok','good');end()}else{err('total');if(S.tries++){say('rt','tell',S.lens.join(' + ')+' = '+s);end()}else say('ht','bad')}render(S.ph==='end')}
+$('total').onsubmit=e=>{e.preventDefault();const v=$('tin').value.trim();if(!/^\d+$/.test(v)){say('needN','bad');render();return}answerTotal(+v)};
+document.querySelectorAll('.dk').forEach(b=>b.onclick=()=>{if(S.ph==='node'){wrong(args().k==='u'?'u':'i','hd');render(S.tries===0)}else if(S.ph==='len')answerLen(-1);else answerTotal(-1)});
+$('nx').onclick=()=>{say();if(S.p<NP-1){S.p++;S.k=0;S.ph='node'}else{S.ph='total';$('tin').value=''}render(true)};
+const restart=()=>{S=fresh(S.lang);sure=false;setup();render(true);scrollTo({top:0})};
+$('again').onclick=()=>{if(sure||S.ph==='end'||(S.p===0&&S.k===0))restart();else{sure=true;render()}};
+$('end').onclick=e=>{if(e.target.id==='new2')restart()};
+$('lang').onclick=()=>{S.lang=S.lang==='he'?'en':'he';render()};
+let nw0=innerWidth<640;addEventListener('resize',()=>{if(nw0!==innerWidth<640){nw0=!nw0;draw()}});
+$('bases').innerHTML=[...B].map(c=>`<button type="button" class="b" data-b="${c}" style="--f:${COL[c][0]};--s:${COL[c][1]}">${c}</button>`).join('');
+$('bases').onclick=e=>{const c=e.target.dataset.b;if(!c)return;pick=[...B].filter(x=>(x===c)!==pick.includes(x)).join('');e.target.setAttribute('aria-pressed',pick.includes(c))};
+$('kinds').onclick=e=>{const b=e.target.closest('.k');if(!b)return;kind=b.dataset.k;document.querySelectorAll('.k').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('nums').innerHTML=[0,1,2,3,4].map(n=>`<button type="button" class="n" data-n="${n}">${n}</button>`).join('');
+$('nums').onclick=e=>{if(e.target.dataset.n)answerLen(+e.target.dataset.n)};
+S=store.get();try{if(!S||!T[S.lang]||S.cols.length!==NP)throw 0;setup();render()}catch(e){S=fresh('he');setup();render()}
+}
+</script>
+</body>
+</html>

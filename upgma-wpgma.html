@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תרגול UPGMA ו־WPGMA: בניית עץ ממרחקים</title>
+<meta name="claude:search" content="An interactive exercise in Hebrew and English on building a tree from a distance matrix with UPGMA and WPGMA. At each step students click the smallest distance, give the height of the new node and update the matrix, while the tree grows and shows the molecular clock. Hints, answer checking and a comparison of both methods.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap">
+<style>
+:root{--ink:#17181c;--soft:#55575f;--field:#f3f3f1;--line:#d0d0cb;--red:#c1272d;--blue:#1f5f9e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+.in{max-width:940px;margin:0 auto;padding:0 18px}
+h1,h2{font-family:"Frank Ruhl Libre","Times New Roman",serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(27px,5vw,38px);margin:0}h2{font-size:25px;margin:0 0 10px}p{margin:0 0 10px}
+bdi{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{background:#ecece8}button.go{background:var(--ink);color:#fff}button.go:hover{background:#3a3b42}
+button.link{border:0;background:none;color:var(--blue);padding:6px 4px;text-decoration:underline;text-underline-offset:3px;text-align:start}
+:focus-visible{outline:3px solid #2f86d6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pair .mx tr:first-child th{padding-bottom:14px;vertical-align:bottom}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:start;justify-content:space-between;gap:16px;padding-top:24px}.top button{flex:none}.top{padding-bottom:14px}
+</style>
+<div class="in"><div class="top"><h1 id="h1"></h1><button id="lang" class="link"></button></div></div>
+<style>
+.fig{background:var(--field);padding:14px 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:0 40px}
+.dg{direction:ltr;display:grid;grid-template:"p t" "s s" "c c"/minmax(0,1.4fr) minmax(0,1fr);gap:14px 34px;align-items:start}.pair{grid-area:p}.tr{grid-area:t}.say{grid-area:s}.ctl{grid-area:c}.pair{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 56px}
+#arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#dsrc{font-size:15px;color:var(--soft);margin:0 0 10px}
+.say{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 18px;min-height:138px}#dq{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 6px}#df .fx{font-size:21px;margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#dno{color:var(--soft);font-size:15px}
+.mx td.v.dim{color:#8f908b;background:#fafaf8}.mx td.v.q{color:#8f908b;background:#fafaf8;border-style:dashed}.mx td.v.keep{background:#e3e3de;border-color:#8b8b86;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 30px;align-items:start}
+.meth{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;flex-wrap:wrap}.meth button[aria-pressed=true]{background:var(--ink);color:#fff}
+h3{margin:0 0 6px;font:700 16px/1.4 Assistant,Arial,sans-serif}
+.mx{direction:ltr;border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed}
+.mx th{font-size:15px;font-weight:700;line-height:1.2;padding:4px 1px;overflow-wrap:anywhere}.mx th[scope=row]{text-align:end;padding-inline-end:6px}
+.mx td{padding:0;height:42px;text-align:center;border-radius:6px;font-size:18px}.mx td.v{background:#fff;border:1px solid var(--line)}
+.mx td button{display:block;width:100%;height:42px;min-height:0;padding:0;border:0;border-radius:5px;background:none;font-size:18px;font-weight:400}.mx td button:hover{background:#e4e4df}
+.mx td.min{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.mx td.a{background:#dceafa;border-color:#1f5f9e}.mx td.b{background:#ffe7bd;border-color:#a35c00}.mx td.new{background:#d5efd8;border:1.5px solid #2c7a3f;font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:8px;min-height:26px}.leg span{display:inline-flex;align-items:center;gap:6px}
+.c{display:inline-block;min-width:22px;padding:0 7px;border-radius:5px;font-weight:700;text-align:center;border:1px solid}.leg em{font-style:normal}.leg .c{width:18px;height:18px;min-width:0;padding:0}
+.c.m{background:var(--red);border-color:var(--red);color:#fff}.c.a{background:#dceafa;border-color:#1f5f9e}.c.b{background:#ffe7bd;border-color:#a35c00}.c.r{background:#d5efd8;border-color:#2c7a3f}
+.fx{direction:ltr;text-align:left;font-size:18px;line-height:1.9;margin:0 0 6px}.fx b{font-weight:700}button.fx{display:block;width:100%;border:1.5px solid transparent;border-radius:8px;background:none;padding:2px 8px;font-weight:400;min-height:0}button.fx[aria-pressed=true]{border-color:var(--ink);background:#fff}button.fx:hover{background:#f3f3f1}.nb{white-space:nowrap}
+svg{display:block;width:100%;height:auto;direction:ltr;font-family:Assistant,Arial,sans-serif}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.dg{grid-template:"p" "s" "c" "t"/minmax(0,1fr)}.pair{gap:0 30px}.pair .mx{border-spacing:2px}.pair .mx th{font-size:12px}.pair .mx td{font-size:14px;height:36px}.say{padding:10px 12px;min-height:150px}#dq{font-size:18px}#df .fx{font-size:17px}}
+</style>
+<section class="fig"><div class="in"><div class="bar"><div class="meth" role="group" id="mode"><button data-d="0"></button><button data-d="1"></button></div><div class="meth" role="group" id="meth"><span id="ml"></span><button data-m="u"><bdi>UPGMA</bdi></button><button data-m="w"><bdi>WPGMA</bdi></button></div></div>
+<div class="two" id="ex"><div><h3 id="mt"></h3><table id="mx" class="mx"></table><div class="leg" id="leg"></div></div><div><h3 id="tt"></h3><div id="tree"></div></div></div>
+<div id="demo" hidden><p id="dsrc"></p><div class="dg"><div class="pair" id="pair"><div><h3 id="d1"></h3><table class="mx" id="da"></table></div><div id="dnw"><h3 id="d2"></h3><table class="mx" id="db"></table></div><svg id="arr" aria-hidden="true"></svg></div><div class="tr"><h3 id="d3"></h3><div id="dtree"></div></div>
+<div class="say" aria-live="polite"><p id="dq"></p><div id="df"></div></div><div class="ctl"><button id="dpv"></button><button class="go" id="dnx"></button><button id="dpl"></button><span id="dno"></span></div></div></div></div></section>
+<style>
+.ask{padding-block:18px 8px}
+#fb{min-height:28px;margin:0 0 10px;padding-inline-start:12px;border-inline-start:4px solid var(--line)}
+#fb.good{border-color:#2c7a3f}#fb.bad{border-color:var(--red)}#fb.tell{border-color:var(--blue)}
+#q{font-size:21px;font-weight:700;line-height:1.35;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#ins{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:14px}#ins label{display:flex;align-items:center;gap:10px;font-weight:700;direction:ltr}
+.n{font:700 19px Assistant,Arial,sans-serif;width:88px;height:46px;text-align:center;border:1.5px solid var(--ink);border-radius:8px}.n.ok{border:2.5px solid #2c7a3f;background:#eef7ef}.n.no{border:2.5px solid var(--red)}
+#end li{margin-bottom:10px}#end ul{margin:0 0 18px;padding-inline-start:22px}.wh{display:block;font-size:15px;color:var(--soft)}
+.wg2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 34px;margin-bottom:14px}.wk{border-top:1.5px solid var(--line);padding:12px 0 16px}.wk:first-of-type{border-top:0}.wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.75fr);gap:12px 26px;align-items:start}.wg .fx{font-size:17px}.wg .mx td{height:34px;font-size:16px}.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:0 0 14px}
+figure{margin:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}figcaption{font-weight:700;font-size:15px;line-height:1.35}figcaption span{font-weight:400;color:var(--soft)}
+@media(max-width:720px){.wg,.wg2{grid-template-columns:minmax(0,1fr)}.wg svg{max-width:230px}.fx,.wg .fx{font-size:16px}}
+</style>
+<main class="in ask" id="main">
+<p id="fb" aria-live="polite"></p><p id="q" tabindex="-1"></p>
+<form id="act"><div id="ins"></div><div class="row"><button class="go" id="chk"></button><button type="button" id="dk"></button></div></form>
+<div id="show" hidden><div class="wg2"><div id="calc"></div><div><h3 id="nt"></h3><table class="mx" id="nm"></table></div></div><button class="go" id="nx"></button></div>
+<div id="end" hidden></div>
+</main>
+<style>
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;padding-bottom:28px}
+summary{cursor:pointer;color:var(--blue);font-weight:700;padding:9px 0;min-height:44px}#rb ul{margin:0 0 10px;padding-inline-start:22px}#rb li{margin-bottom:6px}
+.ref{font-size:14px;color:var(--soft);margin-top:12px}
+</style>
+<div class="in"><div class="foot"><details><summary id="rs"></summary><div id="rb"></div></details><div class="row"><button class="link nw" data-h="0"></button></div><p class="ref" dir="ltr">Sokal &amp; Michener 1958, <i>University of Kansas Science Bulletin</i> 38:1409–1438.</p></div></div>
+<script>
+{
+/*core*/
+const N5=5,R=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// all steps for matrix D; m='u' (UPGMA) or 'w' (WPGMA)
+function run(D,m){let C=D.map((_,i)=>[i]),M=D.map(r=>r.slice());const st=[];
+ while(C.length>1){let b=1e9,i=0,j=1,tie=false;
+  for(let q=1;q<C.length;q++)for(let p=0;p<q;p++){if(M[p][q]<b-1e-9){b=M[p][q];i=p;j=q;tie=false}else if(Math.abs(M[p][q]-b)<1e-9)tie=true}
+  const na=C[i].length,nb=C[j].length,nd=[];
+  C.forEach((c,k)=>{if(k!==i&&k!==j){const x=M[i][k],y=M[j][k],u=(na*x+nb*y)/(na+nb),w=(x+y)/2;nd.push({k,x,y,u,w,v:m==='u'?u:w})}});
+  st.push({C,M,i,j,d:b,h:b/2,na,nb,nd,tie});
+  const keep=C.map((_,k)=>k).filter(k=>k!==j),val=(p,q)=>p===q?0:p===i?nd.find(e=>e.k===q).v:q===i?nd.find(e=>e.k===p).v:M[p][q];
+  M=keep.map(p=>keep.map(q=>val(p,q)));C=keep.map(k=>k===i?[...C[i],...C[j]]:C[k])}
+ return st}
+const clustersOf=st=>st.map(s=>[...s.C[s.i],...s.C[s.j]]);
+function okBoth(D){const u=run(D,'u'),w=run(D,'w'),all=[...u,...w];
+ if(all.some(s=>s.tie||s.nd.some(e=>(e.v*2)%1)))return null;
+ if(!u.some(s=>s.nd.some(e=>e.u!==e.w))||!w.some(s=>s.nd.some(e=>e.u!==e.w)))return null;
+ for(const r of [u,w])for(let k=1;k<r.length;k++)if(r[k].h-r[k-1].h<.5)return null;if(u.every((s,k)=>s.h===w[k].h))return null;return {u,w}}
+const frac=D=>['u','w'].reduce((a,m)=>a+run(D,m).reduce((x,s)=>x+s.nd.filter(e=>e.v%1).length,0),0);
+function makeExercise(){let b=null;for(let i=0;i<15;i++){const e=one(),f=frac(e.D);if(!b||f<b.f)b={...e,f}}delete b.f;return b}
+function one(){for(;;){
+ const hs=[];let h=2+R(3);for(let i=0;i<4;i++){hs.push(h);h+=1+R(4)}
+ let C=shuffle([0,1,2,3,4]).map(x=>[x]);const D=Array.from({length:5},()=>Array(5).fill(0));
+ for(const x of hs){const a=C.splice(R(C.length),1)[0],b=C.splice(R(C.length),1)[0];for(const i of a)for(const j of b)D[i][j]=D[j][i]=2*x+R(5)-2;C.push([...a,...b])}
+ let ok=true;for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(let k=0;k<5;k++)if(i!==j&&(D[i][j]<2||D[i][j]>D[i][k]+D[k][j]))ok=false;
+ if(ok&&okBoth(D))return {D}}}
+/*end*/
+const KEY='upgma-exercise-3',$=i=>document.getElementById(i),f=n=>String(+n.toFixed(2)),b=s=>`<bdi>${s}</bdi>`;
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},put(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const nm=c=>c.length>1?'('+c.map(i=>'S'+(i+1)).join(',')+')':'S'+(c[0]+1),MN=m=>m==='u'?'UPGMA':'WPGMA';
+const T={
+he:{dir:'rtl',other:'English',h1:'UPGMA ו־WPGMA: בונים עץ ממרחקים',
+ md:'תרגול',dm:'הדגמה',src:'ההדגמה משתמשת בדוגמה ידועה: מרחקים בין רצפי <bdi>5S rRNA</bdi> של חמישה חיידקים. זו לא המטריצה של התרגיל שלכם.',
+ fm:(k,d,x,y)=>`שלב ${k}: המספר הקטן ביותר במטריצה הוא ${b(d)}, ולכן מחברים את ${b(x)} ואת ${b(y)}.`,fl:(k,x,y)=>`שלב ${k}: נשארו שתי קבוצות, ${b(x)} ו־${b(y)}, ומחברים אותן.`,fh:'גובה הצומת החדש הוא חצי מהמרחק. הוא מתווסף לעץ.',ft:(z,c,x,y,u)=>`המרחק מ־${b(z)} אל ${b(c)}: ממוצע ${u?'משוקלל':'פשוט'} של המרחק מ־${b(x)} אל ${b(c)} (כחול) ומ־${b(y)} אל ${b(c)} (כתום).`,
+ fc:'שאר המרחקים אינם קשורים לקבוצה החדשה. הם עוברים למטריצה החדשה בלי שינוי (אפור).',fe:h=>`העץ מוכן. זה השעון המולקולרי: המרחק מהשורש אל כל אחד מהעלים הוא ${b(h)}.`,pv:'הקודם',nx2:'הבא',pl:'הפעלה אוטומטית',ps:'עצירה',tr:'לתרגול',of:(x,n)=>`${x} מתוך ${n}`,rowh:'לחצו על שורה כדי לראות את התאים שלה במטריצה.',ld:(x,c)=>`מ־${b(x)} אל ${b(c)}`,
+ ml:'השיטה:',mt:k=>`מטריצת המרחקים, שלב ${k}`,mo:'המטריצה המקורית',tt:'העץ והשעון המולקולרי',ax:'מרחק מהעלים (זמן)',cl:'המרחק לצומת החדש',chk:'בדיקה',dk:'לא יודע/ת',hl:'גובה הצומת',cell:(x,y,d)=>`${x}, ${y}: ${d}`,
+ qmin:k=>`שלב ${k}: את מי מחברים עכשיו? לחצו על המרחק המתאים במטריצה.`,
+ qh:(x,y,d)=>`מחברים את ${b(x)} ואת ${b(y)}. המרחק ביניהם הוא ${b(d)}. מה גובה הצומת החדש, כלומר המרחק ממנו אל העלים?`,ql:'נשארו שתי קבוצות. ',
+ qd:(m,x)=>`חשבו לפי ${b(m)} את המרחק מהקבוצה החדשה ${b(x)} אל כל אחת מהקבוצות האחרות.`,qe:m=>`סיימתם: זה עץ ה־${b(m)}.`,
+ ok:'נכון.',okh:(h,d)=>`נכון: ${b(d+' / 2 = '+h)}. זה השעון המולקולרי: מהצומת החדש אל כל אחד מהעלים שמתחתיו יש אותו מרחק, ${b(h)}.`,
+ okd:'נכון. שתי הקבוצות שחיברתם באותו גודל, ולכן החישוב כאן זהה בשתי השיטות.',okq:'נכון. הקבוצות בגדלים שונים, אבל כאן כל שני מרחקים שמחשבים את הממוצע שלהם שווים, ולכן התוצאה זהה בשתי השיטות.',oku:'נכון. הקבוצות שחיברתם בגדלים שונים, וכאן שתי השיטות נבדלות זו מזו.',
+ m1:d=>`עוד לא. המרחק שבחרתם הוא ${b(d)}, ויש במטריצה מרחק קטן ממנו.`,m0:'רמז: מחברים את הזוג שהמרחק ביניהם הוא הקטן ביותר במטריצה.',mr:(x,y,d)=>`התשובה: ${b(x)} ו־${b(y)}, במרחק ${b(d)}. זה המרחק הקטן ביותר במטריצה.`,
+ num:'כתבו מספר.',h1x:'עוד לא. זה המרחק בין שתי הקבוצות. הצומת נמצא באמצע הדרך ביניהן.',h1h:'עוד לא. לפי השעון המולקולרי, הצומת נמצא במרחק שווה משתי הקבוצות. לכן מחלקים את המרחק ביניהן לשניים.',hr:(d,h)=>`התשובה: ${b(d+' / 2 = '+h)}. זה השעון המולקולרי: אותו מרחק מהצומת אל כל עלה שמתחתיו.`,
+ dw:(c,x,na,y,nb)=>`המרחק אל ${b(c)}: זה ממוצע פשוט, כמו ב־${b('WPGMA')}. ב־${b('UPGMA')} לכל רצף משקל שווה, ולכן משקללים לפי גודל הקבוצה. מספר הרצפים ב־${b(x)}: ${na}. מספר הרצפים ב־${b(y)}: ${nb}.`,
+ du:c=>`המרחק אל ${b(c)}: שקללתם לפי גודל הקבוצה, כמו ב־${b('UPGMA')}. ב־${b('WPGMA')} לכל קבוצה משקל שווה, ולכן עושים ממוצע פשוט.`,
+ da:(c,x,dx,y,dy,m,na,nb)=>`המרחק אל ${b(c)} עדיין לא נכון. במטריצה, המרחק מ־${b(x)} הוא ${b(dx)} (כחול) ומ־${b(y)} הוא ${b(dy)} (כתום). ${m==='u'?`משקללים לפי מספר הרצפים: ${na} לעומת ${nb}.`:'עושים ביניהם ממוצע פשוט.'}`,
+ dr:'זה החישוב המלא.',
+ rem:'לזכור',well:'מה ידעתם מיד',none:'לא היו טעויות.',where:w=>`<span class="wh">כאן טעיתם או ביקשתם רמז: ${w}.</span>`,at:k=>`שלב ${k}`,
+ e:{min:'בכל שלב מחברים את הזוג עם המרחק הקטן ביותר במטריצה הנוכחית, ולא במטריצה המקורית.',h:'גובה הצומת הוא חצי מהמרחק בין שתי הקבוצות.',meth:`ב־${b('UPGMA')} לכל רצף משקל שווה, ולכן משקללים לפי גודל הקבוצה. ב־${b('WPGMA')} לכל קבוצה משקל שווה, ולכן עושים ממוצע פשוט.`,avg:'המרחק החדש הוא ממוצע של שני מרחקים מהמטריצה של השלב הקודם.'},
+ first:(x,n)=>`${x} מתוך ${n} השאלות נכונות בניסיון הראשון.`,
+ st:'הפתרון המלא, שלב אחר שלב',cap:(k,x,y)=>`שלב ${k}: מחברים את ${b(x)} ואת ${b(y)}`,qs:m=>`כך מחשבים את המרחקים החדשים לפי ${b(m)}:`,nmt:'המטריצה החדשה',nxt:k=>`לשלב ${k}`,hh:'גובה הצומת',lm:'המרחק הקטן ביותר',lf:x=>`מרחקים מ־${b(x)}`,lr:'מרחקים חדשים',
+ nu:(x,na,y,nb)=>`כופלים כל מרחק במספר הרצפים בקבוצה שלו: ${na} ב־${b(x)}, ${nb} ב־${b(y)}. מחלקים במספר הכולל, ${na+nb}.`,nw:'ממוצע פשוט: מחברים את שני המרחקים ומחלקים ב־2, בלי קשר לגודל הקבוצות.',
+ other2:m=>`אותה מטריצה בשיטת ${b(m)}`,cmp:'אותה מטריצה, שתי שיטות',same:'שתי השיטות נתנו את אותו מבנה עץ, אבל גובהי הצמתים שונים.',diff:'שתי השיטות נתנו מבני עץ שונים, אף שהמטריצה זהה.',
+ cop:(x,y,d,c)=>`<b>המרחקים בעץ אינם זהים למטריצה.</b> במטריצה המקורית המרחק בין ${b(x)} ל־${b(y)} הוא ${b(d)}, אבל בעץ הוא ${b(c)}. השעון המולקולרי מאלץ את כל העלים להיות באותו מרחק מהשורש, גם כשהנתונים אינם כאלה.`,
+ cav:'<b>זהירות:</b> שתי השיטות מניחות קצב אבולוציה קבוע. כשהקצבים שונים בין השושלות, העץ עלול להיות שגוי, ועדיף להשתמש בשיטות שאינן מניחות שעון, כמו <bdi>neighbor joining</bdi> או <bdi>maximum likelihood</bdi>.',
+ n0:'תרגיל חדש',sure:'ההתקדמות תימחק. לחצו שוב לאישור.',
+ rs:'הכללים',rb:`<ul><li><b>את מי מחברים:</b> את הזוג עם המרחק הקטן ביותר במטריצה.</li><li><b>גובה הצומת:</b> חצי מהמרחק ביניהם. זו הנחת השעון המולקולרי: כל העלים נמצאים באותו מרחק מהשורש.</li><li><b>UPGMA:</b> המרחק החדש הוא ממוצע משוקלל לפי מספר הרצפים בכל קבוצה. לדוגמה, קבוצה של 2 רצפים במרחק 9 ורצף אחד במרחק 12: ${b('(2×9 + 1×12) / 3 = 10')}.</li><li><b>WPGMA:</b> ממוצע פשוט, בלי קשר לגודל הקבוצה. באותה דוגמה: ${b('(9 + 12) / 2 = 10.5')}.</li><li><b>השמות מבלבלים:</b> ב־${b('UPGMA')} (unweighted) לכל <b>רצף</b> יש משקל שווה בתוצאה, ודווקא לכן צריך לשקלל בחישוב. ב־${b('WPGMA')} (weighted) לרצפים שבקבוצה קטנה יש משקל גדול יותר.</li></ul>`},
+en:{dir:'ltr',other:'עברית',h1:'UPGMA and WPGMA: building a tree from distances',
+ md:'Practice',dm:'Demo',src:'The demo uses a well-known example: distances between the <bdi>5S rRNA</bdi> sequences of five bacteria. It is not the matrix of your exercise.',
+ fm:(k,d,x,y)=>`Step ${k}: the smallest number in the matrix is ${d}, so join ${b(x)} and ${b(y)}.`,fl:(k,x,y)=>`Step ${k}: two clusters are left, ${b(x)} and ${b(y)}. Join them.`,fh:'The height of the new node is half the distance. It is added to the tree.',ft:(z,c,x,y,u)=>`Distance from ${b(z)} to ${b(c)}: ${u?'a weighted':'a simple'} average of the distance from ${b(x)} to ${b(c)} (blue) and from ${b(y)} to ${b(c)} (orange).`,
+ fc:'The other distances have nothing to do with the new cluster. They move to the new matrix unchanged (gray).',fe:h=>`The tree is ready. This is the molecular clock: the distance from the root to every tip is ${h}.`,pv:'Back',nx2:'Next',pl:'Play',ps:'Pause',tr:'Go to practice',of:(x,n)=>`${x} of ${n}`,rowh:'Click a row to see its cells in the matrix.',ld:(x,c)=>`from ${b(x)} to ${b(c)}`,
+ ml:'Method:',mt:k=>`Distance matrix, step ${k}`,mo:'The original matrix',tt:'The tree and the molecular clock',ax:'distance from the tips (time)',cl:'distance to the new node',chk:'Check',dk:"I don't know",hl:'Node height',cell:(x,y,d)=>`${x}, ${y}: ${d}`,
+ qmin:k=>`Step ${k}: which pair is joined now? Click its distance in the matrix.`,
+ qh:(x,y,d)=>`Join ${b(x)} and ${b(y)}. The distance between them is ${b(d)}. What is the height of the new node, that is, its distance from the tips?`,ql:'Two clusters are left. ',
+ qd:(m,x)=>`Use ${m} to calculate the distance from the new cluster ${b(x)} to each of the other clusters.`,qe:m=>`Finished: this is the ${m} tree.`,
+ ok:'Correct.',okh:(h,d)=>`Correct: ${b(d+' / 2 = '+h)}. This is the molecular clock: the new node is the same distance, ${h}, from every tip below it.`,
+ okd:'Correct. The two clusters you joined are the same size, so the calculation here is the same in both methods.',okq:'Correct. The clusters have different sizes, but here each pair of distances being averaged is equal, so both methods give the same result.',oku:'Correct. The clusters you joined have different sizes, and this is where the two methods differ.',
+ m1:d=>`Not yet. The distance you chose is ${d}, and the matrix has a smaller one.`,m0:'Hint: join the pair with the smallest distance in the matrix.',mr:(x,y,d)=>`The answer is ${b(x)} and ${b(y)}, at distance ${d}. This is the smallest distance in the matrix.`,
+ num:'Enter a number.',h1x:'Not yet. That is the distance between the two clusters. The node is halfway between them.',h1h:'Not yet. Under the molecular clock, the node is equally far from both clusters. So divide the distance between them by two.',hr:(d,h)=>`The answer: ${b(d+' / 2 = '+h)}. This is the molecular clock: the same distance from the node to every tip below it.`,
+ dw:(c,x,na,y,nb)=>`Distance to ${b(c)}: that is a simple average, as in WPGMA. In UPGMA every sequence has equal weight, so weigh by cluster size. Sequences in ${b(x)}: ${na}. Sequences in ${b(y)}: ${nb}.`,
+ du:c=>`Distance to ${b(c)}: you weighed by cluster size, as in UPGMA. In WPGMA every cluster has equal weight, so take a simple average.`,
+ da:(c,x,dx,y,dy,m,na,nb)=>`The distance to ${b(c)} is not right yet. In the matrix, the distance from ${b(x)} is ${dx} (blue) and from ${b(y)} it is ${dy} (orange). ${m==='u'?`Weigh them by the number of sequences: ${na} against ${nb}.`:'Take their simple average.'}`,
+ dr:'This is the full calculation.',
+ rem:'To remember',well:'What you got right away',none:'You made no mistakes.',where:w=>`<span class="wh">Where you made a mistake or asked for a hint: ${w}.</span>`,at:k=>`step ${k}`,
+ e:{min:'At each step, join the pair with the smallest distance in the current matrix, not in the original one.',h:'The height of a node is half the distance between the two clusters.',meth:'In UPGMA every sequence has equal weight, so weigh by cluster size. In WPGMA every cluster has equal weight, so take a simple average.',avg:'The new distance is an average of two distances from the matrix of the previous step.'},
+ first:(x,n)=>`${x} of ${n} questions right on the first try.`,
+ st:'The full solution, step by step',cap:(k,x,y)=>`Step ${k}: join ${b(x)} and ${b(y)}`,qs:m=>`This is how ${m} calculates the new distances:`,nmt:'The new matrix',nxt:k=>`Go to step ${k}`,hh:'Node height',lm:'smallest distance',lf:x=>`distances from ${b(x)}`,lr:'new distances',
+ nu:(x,na,y,nb)=>`Multiply each distance by the number of sequences in its cluster: ${na} in ${b(x)}, ${nb} in ${b(y)}. Divide by the total, ${na+nb}.`,nw:'A simple average: add the two distances and divide by 2, whatever the cluster sizes.',
+ other2:m=>`Same matrix with ${m}`,cmp:'One matrix, two methods',same:'Both methods gave the same tree shape, but the node heights differ.',diff:'The two methods gave different tree shapes from the same matrix.',
+ cop:(x,y,d,c)=>`<b>The distances on the tree are not the same as in the matrix.</b> In the original matrix, ${x} and ${y} are ${d} apart, but on the tree they are ${c} apart. The molecular clock forces every tip to be equally far from the root, even when the data are not like that.`,
+ cav:'<b>Caution:</b> both methods assume a constant rate of evolution. When rates differ between lineages the tree can be wrong, and it is better to use methods that do not assume a clock, such as neighbor joining or maximum likelihood.',
+ n0:'New exercise',sure:'Your progress will be deleted. Click again to confirm.',
+ rs:'The rules',rb:`<ul><li><b>Which pair to join:</b> the pair with the smallest distance in the matrix.</li><li><b>Node height:</b> half the distance between them. This is the molecular clock assumption: every tip is equally far from the root.</li><li><b>UPGMA:</b> the new distance is an average weighted by the number of sequences in each cluster. For example, a cluster of 2 sequences at distance 9 and one sequence at distance 12: ${b('(2×9 + 1×12) / 3 = 10')}.</li><li><b>WPGMA:</b> a simple average, whatever the cluster sizes. In the same example: ${b('(9 + 12) / 2 = 10.5')}.</li><li><b>The names are confusing:</b> in UPGMA (unweighted) every <b>sequence</b> has equal weight in the result, which is exactly why the calculation must be weighted. In WPGMA (weighted), sequences in a smaller cluster count for more.</li></ul>`}
+};
+let S,Q,sure='',vals=[],marks=[],act=0;
+const L=()=>T[S.lang],cur=()=>Q[S.k],A=()=>{const s=cur();return nm(s.C[s.i])},Bn=()=>{const s=cur();return nm(s.C[s.j])};
+const fresh=lang=>({lang,...makeExercise(),done:{},...prog('u')}),prog=m=>({m,k:0,ph:'min',tries:0,errs:[],nq:0,fb:null,cls:''});
+const setup=()=>{Q=run(S.D,S.m);vals=[];marks=[];act=0};
+const say=(k,cls,a)=>{S.fb=k?{k,a:a||[]}:null;S.cls=cls||''};
+const chip=(k,v)=>`<span class="c ${k}">${f(v)}</span>`;
+// one matrix: o.btn clickable, o.min marks the joined pair, o.ab colours the two source rows, o.nw = index of the new cluster
+function mat(s,o){const n=s.C.length,nw=c=>nm(c).replace(/,/g,',<wbr>');let h='<tr><td></td>'+s.C.slice(0,-1).map(c=>`<th scope="col">${nw(c)}</th>`).join('')+'</tr>';
+ for(let r=1;r<n;r++){h+=`<tr><th scope="row">${nw(s.C[r])}</th>`;for(let c=0;c<n-1;c++){if(c>=r){h+='<td></td>';continue}
+  const v=f(s.M[r][c]),has=x=>r===x||c===x,one=o.one==null||has(o.one),k=o.min&&c===s.i&&r===s.j?'min':o.ab&&has(s.i)&&one?'a':o.ab&&has(s.j)&&one?'b':o.nw>=0&&has(o.nw)&&one?'new':o.one==null?'':'dim';
+  h+=`<td class="v ${k}">${o.btn?`<button type="button" data-r="${r}" data-c="${c}" aria-label="${L().cell(nm(s.C[r]),nm(s.C[c]),v)}">${v}</button>`:v}</td>`}h+='</tr>'}return h}
+const formulas=(s,pick)=>s.nd.map((e,i)=>`<${pick?`button type="button" data-i="${i}" aria-pressed="${i===act}"`:'div'} class="fx"><b>${nm([...s.C[s.i],...s.C[s.j]])} – ${nm(s.C[e.k])}</b> = (${S.m==='u'?`<span class="nb">${s.na} × ${chip('a',e.x)}</span> <span class="nb">+ ${s.nb} × ${chip('b',e.y)})</span> / ${s.na+s.nb}`:`${chip('a',e.x)} <span class="nb">+ ${chip('b',e.y)})</span> / 2`} <span class="nb">= ${chip('r',e.v)}</span></${pick?'button':'div'}>`).join('');
+const why=s=>S.m==='u'?L().nu(nm(s.C[s.i]),s.na,nm(s.C[s.j]),s.nb):L().nw,lg=(k,x)=>`<span><i class="c ${k}"></i><em>${x}</em></span>`;
+function matrix(){const t=L(),end=S.ph==='end',s=end?Q[0]:cur(),ab=S.ph==='d'||S.ph==='sh',mn=!end&&S.ph!=='min',nw=!end&&!ab&&S.k>0?Q[S.k-1].i:-1;
+ $('mt').textContent=end?t.mo:t.mt(S.k+1);$('mx').innerHTML=mat(s,{btn:S.ph==='min',min:mn,ab,nw,one:ab?s.nd[act].k:null});
+ $('leg').innerHTML=(mn?lg('m',t.lm):'')+(ab?lg('a',t.ld(nm(s.C[s.i]),nm(s.C[s.nd[act].k])))+lg('b',t.ld(nm(s.C[s.j]),nm(s.C[s.nd[act].k]))):nw>=0?lg('r',t.lr):'')}
+// tree after `n` joins; the newest node is highlighted and its clock is shown
+function dendro(st,n,o={}){const t=L(),mini=o.mini,nar=innerWidth<720,x0=mini?166:nar?200:284,D0=o.D||S.D,W=mini?210:o.clock||!n?(nar?446:530):x0+50,rh=mini?26:42,fs=nar?16:14,top=mini?10:34,mx=Math.ceil(Math.max(...D0.flat())/2)+1,X=h=>x0-h/mx*(x0-(mini?8:26)),g=[];
+ const last=st[st.length-1],C=n<4?st[n].C:[[...last.C[last.i],...last.C[last.j]]],ord=C.flat(),Y={},hh={},key=c=>c.slice().sort().join('');ord.forEach((l,i)=>{Y[l]=top+rh*(i+.5);hh[l]=0});
+ const bot=top+rh*5,nodes=st.slice(0,n).map(s=>({a:s.C[s.i],b:s.C[s.j],h:s.h}));const newest=o.clock?nodes[n-1]:null,under=newest?[...newest.a,...newest.b]:[];
+ if(newest){const ys=under.map(l=>Y[l]),a=Math.min(...ys)-rh/2+3,z=Math.max(...ys)+rh/2-3;g.push(`<rect x="${X(newest.h)}" y="${a}" width="${x0-X(newest.h)}" height="${z-a}" fill="#c1272d" fill-opacity=".09"/><path d="M${X(newest.h)} ${a}V${bot+6}" stroke="#c1272d" stroke-width="1.5" stroke-dasharray="4 4"/>`)}
+ const yk={},pk={};ord.forEach(l=>{yk[l]=Y[l]});const lens={};ord.forEach(l=>lens[l]=[]);
+ nodes.forEach(d=>{const ka=key(d.a),kb=key(d.b),ya=yk[ka],yb=yk[kb],ha=pk[ka]||0,hb=pk[kb]||0,on=d===newest,col=on?'#c1272d':'#17181c',w=on?3.5:mini?1.8:2.2,x=X(d.h);
+  g.push(`<path d="M${X(ha)} ${ya}H${x}V${yb}H${X(hb)}" fill="none" stroke="${col}" stroke-width="${w}"/>`);
+  if(!mini)for(const [y,q] of [[ya,ha],[yb,hb]]){const wd=X(q)-x;if(wd>24)g.push(`<text x="${(x+X(q))/2}" y="${y-6}" text-anchor="middle" font-size="${fs}" fill="${on?'#a01f25':'#55575f'}">${f(d.h-q)}</text>`)}
+  d.a.forEach(l=>lens[l].push(d.h-ha));d.b.forEach(l=>lens[l].push(d.h-hb));const ky=key([...d.a,...d.b]);yk[ky]=(ya+yb)/2;pk[ky]=d.h;
+  if(!mini)g.push(`<circle cx="${x}" cy="${yk[ky]}" r="4.5" fill="${col}"/>`)});
+ C.forEach(c=>{const k=key(c),x=X(pk[k]||0);if(n===4)g.push(`<path d="M${x} ${yk[k]}h-${mini?6:12}" stroke="#17181c" stroke-width="2"/>`);else if(c.length===1)g.push(`<circle cx="${x0}" cy="${yk[k]}" r="${mini?2.5:3.5}" fill="#17181c"/>`)});
+ ord.forEach(l=>{g.push(`<text x="${x0+8}" y="${Y[l]}" dominant-baseline="central" font-size="${mini?15:17}" font-weight="700" fill="#17181c">S${l+1}</text>`);
+  if(!mini&&under.includes(l)){const p=lens[l];g.push(`<text x="${x0+44}" y="${Y[l]}" dominant-baseline="central" font-size="${nar?16:15}" fill="#a01f25">${p.length>1?p.map(f).join(' + ')+' = ':''}<tspan font-weight="700">${f(newest.h)}</tspan></text>`)}});
+ if(!mini){if(newest)g.push(`<text x="${x0+44}" y="${top-14}" font-size="${fs}" fill="#a01f25">${t.cl}</text>`);
+  const sp=mx>16||(nar&&mx>9)?5:mx>8?2:1;g.push(`<path d="M${X(mx)} ${bot+6}H${x0}" stroke="#77787f" stroke-width="1.3"/>`);for(let v=0;v<=mx;v+=sp)g.push(`<path d="M${X(v)} ${bot+6}v5" stroke="#77787f"/><text x="${X(v)}" y="${bot+25}" text-anchor="middle" font-size="${fs}" fill="#55575f">${v}</text>`);
+  g.push(`<text x="${(X(mx)+x0)/2}" y="${bot+45}" text-anchor="middle" font-size="${fs}" fill="#55575f">${t.ax}</text>`)}
+ return `<svg viewBox="0 0 ${W} ${mini?bot+8:bot+54}" role="img" aria-label="${newick(st,n)}">${g.join('')}</svg>`}
+function newick(st,n){const m={};[0,1,2,3,4].forEach(i=>m[i]=['S'+(i+1),0]);const k=c=>c.slice().sort().join('');st.slice(0,n).forEach(s=>{const a=s.C[s.i],q=s.C[s.j],x=m[k(a)],y=m[k(q)];delete m[k(a)];delete m[k(q)];m[k([...a,...q])]=[`(${x[0]}:${f(s.h-x[1])},${y[0]}:${f(s.h-y[1])})`,s.h]});return Object.values(m).map(x=>x[0]).join('; ')}
+function showCalc(){const t=L(),s=cur(),k=s.nd[act].k;$('calc').innerHTML=(s.nd.length>1?`<p style="color:var(--soft)">${t.rowh}</p>`:'')+formulas(s,s.nd.length>1)+`<p>${why(s)}</p>`;$('nt').textContent=t.nmt;$('nm').innerHTML=mat(Q[S.k+1],{nw:s.i,one:k>s.j?k-1:k})}
+function fbH(){if(!S.fb)return '';const t=L(),{k,a}=S.fb;return typeof t[k]==='function'?t[k](...a):t[k]}
+function render(focus){const t=L(),d=document.documentElement,ph=S.ph,end=ph==='end',s=cur();d.lang=S.lang;d.dir=t.dir;document.title=t.h1;$('h1').textContent=t.h1;$('lang').textContent=t.other;$('lang').lang=S.lang==='he'?'en':'he';
+ $('ml').textContent=sure==='m'?t.sure:t.ml;$('meth').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===(dm===null?S.m:dmm)));
+ $('mode').querySelectorAll('button').forEach(x=>{x.textContent=x.dataset.d==='1'?t.dm:t.md;x.setAttribute('aria-pressed',(x.dataset.d==='1')===(dm!==null))});$('ex').hidden=$('main').hidden=dm!==null;$('demo').hidden=dm===null;$('tt').textContent=t.tt;$('chk').textContent=t.chk;$('dk').textContent=t.dk;$('rs').textContent=t.rs;$('rb').innerHTML=t.rb;document.querySelectorAll('.nw').forEach(x=>x.textContent=sure===x.dataset.h?t.sure:t['n'+x.dataset.h]);
+ matrix();const n=S.k+(ph==='d'||ph==='sh'?1:0);$('tree').innerHTML=dendro(Q,Math.min(n,4),{clock:n>0});
+ $('q').innerHTML=ph==='min'?t.qmin(S.k+1):ph==='h'?(S.k===3?t.ql:'')+t.qh(A(),Bn(),f(s.d)):ph==='d'?t.qd(MN(S.m),nm([...s.C[s.i],...s.C[s.j]])):ph==='sh'?t.qs(MN(S.m)):t.qe(MN(S.m));
+ $('act').hidden=end||ph==='sh';$('show').hidden=ph!=='sh';if(ph==='sh'){showCalc();$('nx').textContent=t.nxt(S.k+2)}$('chk').hidden=ph==='min';$('ins').hidden=ph!=='h'&&ph!=='d';
+ $('ins').innerHTML=ph==='h'?`<label dir="${t.dir}" style="direction:${t.dir}">${t.hl}<input class="n ${marks[0]||''}" inputmode="decimal" autocomplete="off" dir="ltr" value="${vals[0]||''}"></label>`:ph==='d'?s.nd.map((e,i)=>`<label>${nm([...s.C[s.i],...s.C[s.j]])} – ${nm(s.C[e.k])}<input class="n ${marks[i]||''}" inputmode="decimal" autocomplete="off" value="${vals[i]||''}"></label>`).join(''):'';
+ if(dm!==null)demo();const x=fbH();$('fb').innerHTML=x;$('fb').className=S.cls;$('fb').style.visibility=x?'visible':'hidden';$('end').hidden=!end;if(end)$('end').innerHTML=summary();store.put(S);
+ if(focus){const i=$('ins').querySelector('input');if(i&&matchMedia('(hover:hover)').matches)i.focus({preventScroll:true});else $('q').focus({preventScroll:true})}}
+function summary(){const t=L(),by={},miss=new Set();S.errs.forEach(e=>{miss.add(e.k+e.q);(by[e.t]??=new Set()).add(e.k+1)});
+ const li=['min','h','meth','avg'].filter(k=>by[k]).map(k=>`<li>${t.e[k]}${t.where([...by[k]].map(t.at).join(', '))}</li>`).join(''),om=S.m==='u'?'w':'u',both=S.done.u&&S.done.w,cop={};
+ Q.forEach(s=>s.C[s.i].forEach(a=>s.C[s.j].forEach(c=>cop[a+'-'+c]=s.d)));let w=null;for(const k in cop){const [a,c]=k.split('-').map(Number).sort(),df=Math.abs(cop[k]-S.D[a][c]);if(!w||df>w.df)w={df,a,c,v:cop[k]}}
+ let h=`<h2>${t.rem}</h2><ul>${li||`<li>${t.none}</li>`}</ul><h2>${t.well}</h2><ul><li>${t.first(10-miss.size,10)}</li></ul><h2>${t.st}</h2>${Q.map((s,k)=>`<section class="wk"><h3>${t.cap(k+1,nm(s.C[s.i]),nm(s.C[s.j]))}</h3><div class="wg"><table class="mx">${mat(s,{min:1,ab:s.nd.length>0})}</table><div><div class="fx">${S.lang==='he'?`<bdi dir="rtl">${t.hh}</bdi>`:t.hh}: ${chip('m',s.d)} / 2 = <b>${f(s.h)}</b></div>${formulas(s)}</div>${dendro(Q,k+1,{mini:1,clock:1})}</div></section>`).join('')}`;
+ if(both){const u=run(S.D,'u'),v=run(S.D,'w'),cl=r=>clustersOf(r).map(c=>c.slice().sort().join('')).sort().join();h+=`<h2>${t.cmp}</h2><div class="cmp">${[['u',u],['w',v]].map(([m,r])=>`<figure><figcaption>${b(MN(m))}</figcaption>${dendro(r,4)}</figure>`).join('')}</div><p>${cl(u)===cl(v)?t.same:t.diff}</p>`}
+ else h+=`<p><button class="go" id="oth">${t.other2(MN(om))}</button></p>`;
+ if(w&&w.df>0)h+=`<p>${t.cop('S'+(w.a+1),'S'+(w.c+1),f(S.D[w.a][w.c]),f(w.v))}</p>`;return h+`<p>${t.cav}</p>`}
+const err=t=>S.errs.push({k:S.k,q:S.ph,t}),num=v=>{v=(v||'').trim().replace(',','.');return /^\d+(\.\d+)?$/.test(v)?+v:NaN},eq=(a,c)=>Math.abs(a-c)<.011;
+function next(ph){S.ph=ph;S.tries=0;vals=[];marks=[];act=0}
+function afterH(){if(S.k===3){S.k=4;S.done[S.m]=true;next('end')}else next('d')}
+function afterD(){next('sh')}
+$('nx').onclick=()=>{say();S.k++;next(S.k===3?'h':'min');render(true)};
+function pickMin(r,c){const s=cur();if(c===s.i&&r===s.j){say('ok','good');next('h');return render(true)}err('min');if(S.tries++){say('mr','tell',[A(),Bn(),f(s.d)]);next('h');return render(true)}say(r==null?'m0':'m1','bad',r==null?[]:[f(s.M[r][c])]);render()}
+function check(dk){const s=cur();if(S.ph==='min')return pickMin();vals=[...$('ins').querySelectorAll('input')].map(i=>i.value);
+ if(S.ph==='h'){const v=num(vals[0]);if(!dk&&isNaN(v)){say('num','bad');return render()}if(!dk&&eq(v,s.h)){say('okh','good',[f(s.h),f(s.d)]);afterH();return render(true)}
+  err('h');if(S.tries++){say('hr','tell',[f(s.d),f(s.h)]);afterH();return render(true)}marks=[dk?'':'no'];say(!dk&&eq(v,s.d)?'h1x':'h1h','bad');return render()}
+ const v=vals.map(num),bad=s.nd.findIndex((e,i)=>!eq(v[i],e.v));if(!dk&&vals.some((x,i)=>isNaN(v[i]))){say('num','bad');marks=v.map(x=>isNaN(x)?'no':'');return render()}
+ if(!dk&&bad<0){say(s.na===s.nb?'okd':s.nd.every(e=>e.u===e.w)?'okq':'oku','good');afterD();return render(true)}
+ act=Math.max(bad,0);const e=s.nd[act],o=S.m==='u'?e.w:e.u,mx=!dk&&s.na!==s.nb&&eq(v[bad],o);err(mx?'meth':'avg');marks=dk&&vals.every(x=>!x)?[]:s.nd.map((q,i)=>eq(v[i],q.v)?'ok':'no');
+ if(S.tries++){say('dr','tell');afterD();return render(true)}
+ const c=nm(s.C[e.k]);if(mx)S.m==='u'?say('dw','bad',[c,A(),s.na,Bn(),s.nb]):say('du','bad',[c]);else say('da','bad',[c,A(),f(e.x),Bn(),f(e.y),S.m,s.na,s.nb]);render()}
+// demo: one calculation per frame, on a published example
+const DM=[[0,17,21,31,23],[17,0,30,34,21],[21,30,0,28,39],[31,34,28,0,43],[23,21,39,43,0]];let dm=null,dmm='u',timer=0;
+function frames(st){const o=[];st.forEach((s,k)=>{o.push({k,t:'min'},{k,t:'h'});s.nd.forEach((e,i)=>o.push({k,t:'t',i}));if(s.C.length>3)o.push({k,t:'c'})});o.push({k:3,t:'e'});return o}
+function cells(s,fn){const n=s.C.length,nw=c=>nm(c).replace(/,/g,',<wbr>');let h='<tr><td></td>'+s.C.slice(0,-1).map(c=>`<th scope="col">${nw(c)}</th>`).join('')+'</tr>';for(let r=1;r<n;r++){h+=`<tr><th scope="row">${nw(s.C[r])}</th>`;for(let c=0;c<n-1;c++){if(c>=r){h+='<td></td>';continue}const [k,x]=fn(r,c,f(s.M[r][c]));h+=`<td class="v ${k}">${x}</td>`}h+='</tr>'}return h}
+function demo(){const t=L(),st=run(DM,dmm),fr=frames(st);dm=Math.max(0,Math.min(dm,fr.length-1));const F=fr[dm],s=st[F.k],e=F.t==='t'?s.nd[F.i]:null,nx=st[F.k+1],sm=S.m;S.m=dmm;
+ document.querySelectorAll('.dg h3,.say,.ctl').forEach(x=>{x.style.direction=t.dir;if(x.tagName==='H3')x.style.textAlign='left'});$('dsrc').innerHTML=t.src;$('d1').textContent=t.mt(F.k+1);$('d2').textContent=t.nmt;$('d3').textContent=t.tt;
+ $('da').innerHTML=cells(s,(r,c,v)=>{const has=x=>r===x||c===x,mn=c===s.i&&r===s.j;if(F.t==='min'||F.t==='h'||F.t==='e')return [mn?'min':'dim',v];if(F.t==='c')return [has(s.i)||has(s.j)?'dim':'keep',v];return [has(s.i)&&has(e.k)?'a':has(s.j)&&has(e.k)?'b':'dim',v]});
+ $('dnw').style.visibility=nx&&F.t!=='min'&&F.t!=='h'?'visible':'hidden';
+ $('db').innerHTML=nx?cells(nx,(r,c,v)=>{const nw=r===s.i||c===s.i,q=r===s.i?c:r,i=nw?s.nd.findIndex(z=>(z.k>s.j?z.k-1:z.k)===q):-1;if(F.t==='c')return nw?['dim',v]:['keep',v];if(!nw)return ['q',''];if(F.t!=='t'||i>F.i)return ['q','?'];return [i===F.i?'new':'dim',v]}):'';
+ const nn=F.k+(F.t==='min'?0:1);$('dtree').innerHTML=dendro(st,nn,{clock:nn>0,D:DM});
+ const A=nm(s.C[s.i]),Z=nm(s.C[s.j]),AZ=nm([...s.C[s.i],...s.C[s.j]]);
+ $('dq').innerHTML=F.t==='min'?(F.k===3?t.fl(4,A,Z):t.fm(F.k+1,f(s.d),A,Z)):F.t==='h'?t.fh:F.t==='t'?t.ft(AZ,nm(s.C[e.k]),A,Z,dmm==='u'):F.t==='c'?t.fc:t.fe(f(s.h));
+ $('df').innerHTML=F.t==='h'?`<div class="fx">${chip('m',s.d)} / 2 = <b>${f(s.h)}</b></div>`:F.t==='t'?formulas({...s,nd:[e]})+(dmm==='u'?`<p style="margin:4px 0 0">${why(s)}</p>`:''):'';
+ S.m=sm;const last=dm===fr.length-1;$('dpv').textContent=t.pv;$('dpv').disabled=dm===0;$('dnx').textContent=last?t.tr:t.nx2;$('dpl').textContent=timer?t.ps:t.pl;$('dpl').hidden=last;$('dno').textContent=t.of(dm+1,fr.length);arrows(F.t)}
+function arrows(k){const g=$('arr'),P=$('pair').getBoundingClientRect(),to=$('db').querySelector('.new');g.innerHTML='';if(k!=='t'||!to)return;
+ const T0=to.getBoundingClientRect(),E1=$('da').getBoundingClientRect().right-P.left+4,E2=$('db').getBoundingClientRect().left-P.left-4,o=[];
+ for(const [c,col,up] of [['a','#1f5f9e',1],['b','#a35c00',0]]){const a=$('da').querySelector('td.'+c).getBoundingClientRect(),x1=a.left+a.width/2-P.left,y0=(up?a.top:a.bottom)-P.top,y1=y0+(up?-2:2),x2=T0.left+T0.width*(up?.4:.6)-P.left,y3=(up?T0.top:T0.bottom)-P.top,y2=y3+(up?-9:9),m=(E1+E2)/2;
+  o.push(`<path d="M${x1} ${y0}V${y1}H${E1}C${m} ${y1} ${m} ${y2} ${E2} ${y2}H${x2}V${y3+(up?-1:1)}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/><path d="M${x2} ${y3+(up?5:-5)}l-7 ${up?-9:9}h14z" fill="${col}"/>`)}g.innerHTML=o.join('')}
+const stop=()=>{clearInterval(timer);timer=0},play=()=>{timer=setInterval(()=>{dm++;if(dm>=frames(run(DM,dmm)).length-1)stop();demo()},4000)};
+$('dpv').onclick=()=>{stop();dm--;demo()};$('dnx').onclick=()=>{stop();if(dm===frames(run(DM,dmm)).length-1){dm=null;render(true)}else{dm++;demo()}};$('dpl').onclick=()=>{if(timer)stop();else{dm++;play()}demo()};
+$('mode').onclick=e=>{const x=e.target.closest('button');if(!x)return;stop();if(x.dataset.d==='1'){if(dm===null){dm=0;dmm=S.m}}else dm=null;sure='';render()};
+addEventListener('resize',()=>{if(dm!==null)demo()});
+$('act').onsubmit=e=>{e.preventDefault();check()};$('dk').onclick=()=>check(1);
+$('ins').addEventListener('focusin',e=>{if(S.ph!=='d')return;const i=[...$('ins').querySelectorAll('input')].indexOf(e.target);if(i>=0&&i!==act){act=i;matrix()}});
+$('calc').onclick=e=>{const x=e.target.closest('button');if(x){act=+x.dataset.i;matrix();showCalc();$('calc').querySelector(`[data-i="${act}"]`).focus({preventScroll:true})}};
+$('mx').onclick=e=>{const x=e.target.closest('button');if(x)pickMin(+x.dataset.r,+x.dataset.c)};
+const idle=()=>S.ph==='end'||(S.k===0&&S.ph==='min'),sw=m=>{Object.assign(S,prog(m));sure='';setup();render(true)};
+$('meth').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(dm!==null){stop();if(x.dataset.m!==dmm){dmm=x.dataset.m;render()}return}if(x.dataset.m===S.m)return;if(idle()||sure==='m')sw(x.dataset.m);else{sure='m';render()}};
+$('end').onclick=e=>{if(e.target.closest('#oth')){sw(S.m==='u'?'w':'u');scrollTo({top:0})}};
+document.querySelectorAll('.nw').forEach(x=>x.onclick=()=>{stop();dm=null;const h=x.dataset.h;if(sure===h||idle()){S=fresh(S.lang);sure='';setup();render(true);scrollTo({top:0})}else{sure=h;render()}});
+let nr=innerWidth<720;addEventListener('resize',()=>{if(nr!==innerWidth<720){nr=!nr;if(!$('ins').hidden)vals=[...$('ins').querySelectorAll('input')].map(i=>i.value);render()}});
+$('lang').onclick=()=>{if(!$('ins').hidden)vals=[...$('ins').querySelectorAll('input')].map(i=>i.value);S.lang=S.lang==='he'?'en':'he';render()};
+S=store.get();try{if(!S||!T[S.lang]||S.D.length!==5)throw 0;setup();render()}catch(e){S=fresh('he');setup();render()}
+}
+</script>
+</body>
+</html>
